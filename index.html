@@ -74,7 +74,7 @@ async function render(){
  $('#list').innerHTML=rideHtml+deliveryHtml||((error||deliveryError)?'Não foi possível carregar o histórico.':'Nenhuma solicitação ainda.');
  await trackCurrentTrip();
 }
-let trackingMap=null,trackingDriverMarker=null,trackingDestMarker=null,trackingTimer=null;
+let trackingMap=null,trackingDriverMarker=null,trackingDestMarker=null,trackingRouteLayer=null,trackingTimer=null;
 function initTrackingMap(){const el=$('#trackingMap');if(!el||!window.L)return;if(!trackingMap){trackingMap=L.map(el,{zoomControl:false}).setView([-21.7642,-43.3503],13);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(trackingMap);L.control.zoom({position:'bottomright'}).addTo(trackingMap)}setTimeout(()=>trackingMap.invalidateSize(),150)}
 async function trackCurrentTrip(){
  const box=$('#trackingBox');if(!box)return;
@@ -90,7 +90,7 @@ async function trackCurrentTrip(){
  if(!trackingMap)return;
  if(!trackingDriverMarker)trackingDriverMarker=L.marker(point).addTo(trackingMap).bindPopup('Motorista / entregador');
  else trackingDriverMarker.setLatLng(point);
- if(job.destination?.latitude&&job.destination?.longitude){const dest=[Number(job.destination.latitude),Number(job.destination.longitude)];if(!trackingDestMarker)trackingDestMarker=L.marker(dest).addTo(trackingMap).bindPopup('Destino');else trackingDestMarker.setLatLng(dest);trackingMap.fitBounds(L.latLngBounds([point,dest]),{padding:[25,25],maxZoom:15})}else trackingMap.setView(point,15);
+ if(job.destination?.latitude&&job.destination?.longitude){const dest=[Number(job.destination.latitude),Number(job.destination.longitude)];if(!trackingDestMarker)trackingDestMarker=L.marker(dest).addTo(trackingMap).bindPopup('Destino');else trackingDestMarker.setLatLng(dest);trackingMap.fitBounds(L.latLngBounds([point,dest]),{padding:[25,25],maxZoom:15});try{const rr=await fetch('https://router.project-osrm.org/route/v1/driving/'+point[1]+','+point[0]+';'+dest[1]+','+dest[0]+'?overview=full&geometries=geojson');const jj=await rr.json();if(jj.routes?.length){if(trackingRouteLayer)trackingRouteLayer.remove();trackingRouteLayer=L.geoJSON(jj.routes[0].geometry,{style:{color:'#ffb547',weight:5}}).addTo(trackingMap)}}catch(e){}}else trackingMap.setView(point,15);
  $('#trackingStatus').textContent=job.label+' · última atualização '+new Date(loc.updated_at).toLocaleTimeString('pt-BR');
 }
 window.changeDeliveryState=async(id,action)=>{const {data,error}=await sb.rpc('advance_delivery_state',{p_delivery_id:id,p_action:action});if(error){toast(error.message);return}toast('Entrega atualizada: '+data);await render();await renderOffers()};
@@ -103,12 +103,14 @@ window.changeRideState=async(id,action)=>{
 let driverWatchId=null,driverHeartbeatId=null;
 async function setPresence(on,position){
  const coords=position?.coords;
- const {data,error}=await sb.rpc('set_driver_presence',{p_online:on,p_latitude:coords?.latitude??null,p_longitude:coords?.longitude??null,p_heading:coords?.heading??null,p_speed_mps:coords?.speed??null});
- if(error){toast(error.message);return false}
- online=!!data;
+ const args={p_online:on,p_latitude:coords?.latitude??null,p_longitude:coords?.longitude??null,p_heading:coords?.heading??null,p_speed_mps:coords?.speed??null};
+ const results=await Promise.all([sb.rpc('set_driver_presence',args),sb.rpc('set_courier_presence',args)]);
+ const ok=results.some(x=>!x.error&&x.data===on);
+ if(on&&!ok){toast((results.find(x=>x.error)?.error?.message)||'Cadastro ainda não aprovado.');return false}
+ online=on?ok:false;
  $('#online').classList.toggle('on',online);
  $('#online').textContent=online?'FICAR OFFLINE':'FICAR ONLINE';
- $('#driverStatus').textContent=online?'Você está disponível. Mantenha o aplicativo aberto para atualizar sua localização.':'Você está offline.';
+ $('#driverStatus').textContent=online?'Disponível para corridas e entregas. Mantenha o aplicativo aberto para atualizar sua localização.':'Você está offline.';
  if(!online){if(driverWatchId!==null){navigator.geolocation.clearWatch(driverWatchId);driverWatchId=null}if(driverHeartbeatId!==null){clearInterval(driverHeartbeatId);driverHeartbeatId=null}}
  return true;
 }
