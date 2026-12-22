@@ -70,7 +70,7 @@ window.changeRideState=async(id,action)=>{
  toast(({driver_arriving:'Motorista a caminho.',in_progress:'Corrida iniciada.',completed:'Corrida finalizada.',cancelled:'Corrida cancelada.'})[data]||'Status atualizado.');
  await render();await renderOffers();
 };
-let driverWatchId=null;
+let driverWatchId=null,driverHeartbeatId=null;
 async function setPresence(on,position){
  const coords=position?.coords;
  const {data,error}=await sb.rpc('set_driver_presence',{p_online:on,p_latitude:coords?.latitude??null,p_longitude:coords?.longitude??null,p_heading:coords?.heading??null,p_speed_mps:coords?.speed??null});
@@ -79,7 +79,7 @@ async function setPresence(on,position){
  $('#online').classList.toggle('on',online);
  $('#online').textContent=online?'FICAR OFFLINE':'FICAR ONLINE';
  $('#driverStatus').textContent=online?'Você está disponível. Mantenha o aplicativo aberto para atualizar sua localização.':'Você está offline.';
- if(!online&&driverWatchId!==null){navigator.geolocation.clearWatch(driverWatchId);driverWatchId=null}
+ if(!online){if(driverWatchId!==null){navigator.geolocation.clearWatch(driverWatchId);driverWatchId=null}if(driverHeartbeatId!==null){clearInterval(driverHeartbeatId);driverHeartbeatId=null}}
  return true;
 }
 $('#online').textContent='FICAR ONLINE';
@@ -91,6 +91,7 @@ $('#online').onclick=async()=>{
  navigator.geolocation.getCurrentPosition(async p=>{
    if(await setPresence(true,p)){
      driverWatchId=navigator.geolocation.watchPosition(pos=>{if(online)setPresence(true,pos)},()=>toast('Não foi possível atualizar sua localização.'),{enableHighAccuracy:true,maximumAge:10000,timeout:15000});
+     driverHeartbeatId=setInterval(()=>{if(online)navigator.geolocation.getCurrentPosition(pos=>setPresence(true,pos),()=>{}, {enableHighAccuracy:true,maximumAge:15000,timeout:12000})},30000);
      renderOffers();
    }
  },()=>toast('Permita o acesso à localização no celular.'),{enableHighAccuracy:true,timeout:12000});
@@ -122,7 +123,7 @@ window.acceptRideOffer=async id=>{
  toast('Corrida aceita!');await renderOffers();
 };
 
-setInterval(()=>{if(online&&$('#driver').classList.contains('active'))renderOffers()},8000);
+setInterval(()=>{if(online&&$('#driver').classList.contains('active'))renderOffers();if($('#history').classList.contains('active'))render()},8000);
 
 
 $('#save').onclick=async()=>{const {data:{user}}=await sb.auth.getUser();if(!user){toast('Entre na sua conta primeiro.');screen('account');return}const row={user_id:user.id,vehicle_type:$('#vehicle').value==='Motocicleta'?'motorcycle':'car',plate_number:$('#plate').value.trim(),active:true};const {data:old}=await sb.from('driver_vehicle_profiles').select('id').eq('user_id',user.id).maybeSingle();const result=old?await sb.from('driver_vehicle_profiles').update(row).eq('id',old.id):await sb.from('driver_vehicle_profiles').insert(row);if(result.error){toast('Erro ao salvar cadastro: '+result.error.message);return}const {error:profileError}=await sb.from('profiles').upsert({id:user.id,full_name:$('#driverName').value.trim(),phone:$('#phone').value.trim()});if(profileError){toast('Veículo salvo; perfil: '+profileError.message);return}toast('Cadastro enviado para análise. Após aprovação, você poderá receber ofertas.');};
