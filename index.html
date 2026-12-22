@@ -53,24 +53,7 @@ async function createTrip(){
 }
 $('#ask').onclick=createTrip;
 
-async function render(){
- const {data:trips,error}=await sb.rpc('get_my_ride_trips');
- if(error){$('#list').innerHTML='<div class="empty">Não foi possível atualizar o histórico: '+esc(error.message)+'</div>';return}
- const a=trips||[];
- $('#list').className=a.length?'':'empty';
- $('#list').innerHTML=a.length?a.map(t=>{
-   const stateNames={requested:'Solicitada',searching:'Procurando motorista',accepted:'Motorista aceitou',driver_arriving:'Motorista a caminho',in_progress:'Em andamento',completed:'Concluída',cancelled:'Cancelada'};
-   const canCancel=['requested','searching','accepted','driver_arriving'].includes(t.state);
-   return '<div class="trip"><div class="triptop"><b>'+(t.ride_type==='motorcycle'?'Moto':'Corrida')+'</b><span class="status">'+(stateNames[t.state]||esc(t.state))+'</span></div><p class="muted">📍 '+esc(t.pickup?.label||'Origem')+'<br>🏁 '+esc(t.dropoff?.label||'Destino')+'</p><span class="muted">R$ '+Number(t.estimated_fare||0).toFixed(2).replace('.',',')+' · '+new Date(t.requested_at).toLocaleString('pt-BR')+'</span>'+(canCancel&&t.customer_id?'<button class="secondary" style="width:100%;margin-top:10px" onclick="window.changeRideState(\''+t.trip_id+'\',\'cancel\')">Cancelar solicitação</button>':'')+'</div>';
- }).join(''):'Nenhuma solicitação ainda.';
-}
-window.changeRideState=async(id,action)=>{
- const {data,error}=await sb.rpc('advance_ride_state',{p_trip_id:id,p_action:action});
- if(error){toast(error.message);return}
- toast(({driver_arriving:'Status atualizado: a caminho.',in_progress:'Corrida iniciada.',completed:'Corrida finalizada.',cancelled:'Corrida cancelada.'})[data]||'Status atualizado.');
- await render();await renderOffers();
-};
-
+function render(){const a=get();$('#list').className=a.length?'':'empty';$('#list').innerHTML=a.length?a.map(t=>'<div class="trip"><div class="triptop"><b>'+esc(t.mode)+'</b><span class="status">'+esc(t.status)+'</span></div><p class="muted">📍 '+esc(t.from)+'<br>🏁 '+esc(t.to)+'</p><span class="muted">'+esc(t.pay||'')+' · '+esc(t.created||'')+'</span></div>').join(''):'Nenhuma solicitação ainda.'}
 
 let driverWatchId=null;
 async function setPresence(on,position){
@@ -99,26 +82,47 @@ $('#online').onclick=async()=>{
 
 async function renderOffers(){
  if(!online){$('#offers').innerHTML='<div class="empty">Ative sua disponibilidade para receber ofertas reais. O cadastro precisa estar aprovado.</div>';return}
- const [{data:offers,error:offerError},{data:trips,error:tripError}] = await Promise.all([
-   sb.rpc('get_my_ride_offers'),sb.rpc('get_my_ride_trips')
- ]);
- if(offerError||tripError){$('#offers').innerHTML='<div class="empty">Não foi possível carregar corridas: '+esc((offerError||tripError).message)+'</div>';return}
- const pending=offers||[], active=(trips||[]).filter(t=>t.driver_id&&['accepted','driver_arriving','in_progress'].includes(t.state));
- const stateNames={accepted:'Aceita',driver_arriving:'A caminho',in_progress:'Em andamento'};
- const activeHtml=active.map(t=>{
-   let actions='';
-   if(t.state==='accepted')actions='<button class="secondary" onclick="window.changeRideState(\''+t.trip_id+'\',\'arriving\')">Estou a caminho</button>';
-   if(t.state==='driver_arriving')actions='<button class="primary" onclick="window.changeRideState(\''+t.trip_id+'\',\'start\')">Iniciar corrida</button>';
-   if(t.state==='in_progress')actions='<button class="primary" onclick="window.changeRideState(\''+t.trip_id+'\',\'complete\')">Finalizar corrida</button>';
-   return '<div class="trip"><div class="triptop"><b>Corrida em atendimento</b><span class="status">'+stateNames[t.state]+'</span></div><p class="muted">📍 '+esc(t.pickup?.label||'Origem')+'<br>🏁 '+esc(t.dropoff?.label||'Destino')+'</p>'+actions+'</div>';
- }).join('');
- const pendingHtml=pending.map(t=>'<div class="trip"><div class="triptop"><b>'+esc(t.ride_type==='motorcycle'?'Moto':'Corrida')+'</b><span class="status">OFERTA REAL</span></div><p class="muted">📍 '+esc(t.pickup?.label||'Origem')+'<br>🏁 '+esc(t.dropoff?.label||'Destino')+'</p><p class="muted">Valor estimado: R$ '+Number(t.offered_fare||0).toFixed(2).replace('.',',')+' · expira '+new Date(t.expires_at).toLocaleTimeString('pt-BR')+'</p><button class="primary" onclick="window.acceptRideOffer(\''+t.offer_id+'\')">Aceitar corrida</button></div>').join('');
- $('#offers').innerHTML=(activeHtml||'')+(pendingHtml||'')||'<div class="empty">Nenhuma oferta no momento. As ofertas aparecem aqui quando um passageiro solicitar.</div>';
+ const {data,error}=await sb.rpc('get_my_ride_offers');
+ if(error){$('#offers').innerHTML='<div class="empty">Não foi possível carregar ofertas: '+esc(error.message)+'</div>';return}
+ const a=data||[];
+ $('#offers').innerHTML=a.length?a.map(t=>'<div class="trip"><div class="triptop"><b>'+esc(t.ride_type==='motorcycle'?'Moto':'Corrida')+'</b><span class="status">OFERTA REAL</span></div><p class="muted">📍 '+esc(t.pickup?.label||'Origem')+'<br>🏁 '+esc(t.dropoff?.label||'Destino')+'</p><p class="muted">Valor estimado: R$ '+Number(t.offered_fare||0).toFixed(2).replace('.',',')+' · expira '+new Date(t.expires_at).toLocaleTimeString('pt-BR')+'</p><button class="primary" onclick="window.acceptRideOffer(\''+t.offer_id+'\')">Aceitar corrida</button></div>').join(''):'<div class="empty">Nenhuma oferta no momento. As ofertas aparecem aqui quando um passageiro solicitar.</div>';
 }
-
 window.acceptRideOffer=async id=>{
  const {data,error}=await sb.rpc('accept_ride_offer',{p_offer_id:id});
  if(error){toast('Não foi possível aceitar: '+error.message);renderOffers();return}
  toast('Corrida aceita! Abra a rota no mapa para iniciar o atendimento.');
  await renderOffers();
 };
+setInterval(()=>{if(online&&$('#driver').classList.contains('active'))renderOffers()},8000);
+
+
+$('#save').onclick=async()=>{const {data:{user}}=await sb.auth.getUser();if(!user){toast('Entre na sua conta primeiro.');screen('account');return}const row={user_id:user.id,vehicle_type:$('#vehicle').value==='Motocicleta'?'motorcycle':'car',plate_number:$('#plate').value.trim(),active:true};const {data:old}=await sb.from('driver_vehicle_profiles').select('id').eq('user_id',user.id).maybeSingle();const result=old?await sb.from('driver_vehicle_profiles').update(row).eq('id',old.id):await sb.from('driver_vehicle_profiles').insert(row);if(result.error){toast('Erro ao salvar cadastro: '+result.error.message);return}const {error:profileError}=await sb.from('profiles').upsert({id:user.id,full_name:$('#driverName').value.trim(),phone:$('#phone').value.trim()});if(profileError){toast('Veículo salvo; perfil: '+profileError.message);return}toast('Cadastro enviado para análise. Após aprovação, você poderá receber ofertas.');};
+
+const d=JSON.parse(localStorage.getItem('rmobilDriver')||'{}');$('#driverName').value=d.name||'';$('#vehicle').value=d.vehicle||'Carro';$('#plate').value=d.plate||'';$('#phone').value=d.phone||'';
+$('#locate').onclick=()=>{if(!navigator.geolocation){toast('Localização não disponível.');return}navigator.geolocation.getCurrentPosition(p=>{const lat=p.coords.latitude,lng=p.coords.longitude;$('#from').value=lat.toFixed(5)+', '+lng.toFixed(5);if(map){map.setView([lat,lng],16);if(marker)marker.remove();marker=L.marker([lat,lng]).addTo(map).bindPopup('Você está aqui').openPopup()}toast('Localização preenchida.')},()=>toast('Permita o acesso à localização no celular.'),{enableHighAccuracy:true,timeout:12000})};
+$('#install').onclick=async()=>{if(installPrompt){installPrompt.prompt();installPrompt=null}else toast('No Chrome: menu ⋮ → Instalar aplicativo.')};
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+
+const geocodeCache=new Map();
+async function suggest(inputId,boxId,setter){const input=$(inputId),box=$(boxId);let timer;input.addEventListener('input',()=>{clearTimeout(timer);setter(null);const q=input.value.trim();if(q.length<3){box.innerHTML='';return}timer=setTimeout(async()=>{try{const u='https://photon.komoot.io/api/?limit=5&lang=pt&q='+encodeURIComponent(q+', Juiz de Fora, MG');const r=await fetch(u,{headers:{'Accept-Language':'pt-BR'}});const data=await r.json();const items=(data.features||[]).map(x=>({label:[x.properties.name,x.properties.street,x.properties.housenumber,x.properties.district,x.properties.city,x.properties.state].filter(Boolean).join(', '),lat:x.geometry.coordinates[1],lon:x.geometry.coordinates[0]}));box.innerHTML=items.map((x,i)=>'<button type="button" class="suggestion" data-i="'+i+'">'+esc(x.label)+'</button>').join('');box.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{const x=items[i];input.value=x.label;setter({label:x.label,lat:+x.lat,lon:+x.lon});box.innerHTML='';if(fromPlace&&toPlace)drawRoute()});}catch(e){box.innerHTML='<div class="muted">Não foi possível buscar endereços agora.</div>'}},450)}
+}
+async function drawRoute(){if(!fromPlace||!toPlace)return;try{const u='https://router.project-osrm.org/route/v1/driving/'+fromPlace.lon+','+fromPlace.lat+';'+toPlace.lon+','+toPlace.lat+'?overview=full&geometries=geojson';const r=await fetch(u);const j=await r.json();if(!j.routes?.length)throw Error('Rota não encontrada');const rt=j.routes[0];window.lastRoute={distance:Math.round(rt.distance),duration:Math.round(rt.duration)};if(routeLayer)routeLayer.remove();routeLayer=L.geoJSON(rt.geometry,{style:{color:'#ffb547',weight:5}}).addTo(map);map.fitBounds(routeLayer.getBounds(),{padding:[24,24]});$('#routeInfo').textContent=(rt.distance/1000).toFixed(1)+' km · '+Math.round(rt.duration/60)+' min (estimativa de rota; trânsito ao vivo não incluído).'}catch(e){$('#routeInfo').textContent='Não foi possível calcular a rota. Tente novamente.'}}
+suggest('#from','#fromSuggestions',v=>fromPlace=v);suggest('#to','#toSuggestions',v=>toPlace=v);
+$('#waze').onclick=()=>{if(!toPlace){toast('Escolha o destino na lista de endereços.');return}window.open('https://www.waze.com/ul?ll='+toPlace.lat+'%2C'+toPlace.lon+'&navigate=yes','_blank')};
+$('#signIn').onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:$('#authEmail').value,password:$('#authPassword').value});$('#authStatus').textContent=error?error.message:'Login realizado.';if(!error)toast('Você entrou na RMobil.')};
+$('#signUp').onclick=async()=>{const {data,error}=await sb.auth.signUp({email:$('#authEmail').value,password:$('#authPassword').value,options:{data:{full_name:''}}});$('#authStatus').textContent=error?error.message:(data.session?'Conta criada e conectada.':'Conta criada. Confirme o e-mail para entrar.')};
+$('#signOut').onclick=async()=>{await sb.auth.signOut();$('#authStatus').textContent='Você saiu da conta.';toast('Sessão encerrada.')};
+sb.auth.onAuthStateChange((_event,session)=>{$('#connectionHint').textContent=session?'Conectado à RMobil. Seus pedidos autenticados são gravados na plataforma.':'Entre na sua conta para enviar pedidos à plataforma.'});
+
+
+$('#reportSafety').onclick=async()=>{const {data:{user}}=await sb.auth.getUser();if(!user){toast('Entre na sua conta para registrar.');screen('account');return}const trip=$('#safetyTrip').value.trim();if(!trip){$('#safetyStatus').textContent='Informe o ID da viagem para vincular o relato.';return}const {data:tripRow,error:tripErr}=await sb.from('ride_trips').select('id').eq('id',trip).maybeSingle();if(tripErr||!tripRow){$('#safetyStatus').textContent='Viagem não encontrada ou sem acesso à sua conta.';return}const {error}=await sb.from('safety_incidents').insert({trip_id:trip,reporter_id:user.id,category:$('#safetyCategory').value,description:$('#safetyDescription').value.trim()});$('#safetyStatus').textContent=error?'Não foi possível registrar: '+error.message:'Ocorrência registrada com acesso restrito.';};
+async function loadContacts(){const {data:{user}}=await sb.auth.getUser();if(!user)return;const {data,error}=await sb.from('safety_contacts').select('id,contact_name,phone').eq('user_id',user.id).order('created_at');$('#contactList').innerHTML=error?'Não foi possível carregar contatos.':(data||[]).map(x=>'<div class="trip"><b>'+esc(x.contact_name)+'</b><p class="muted">'+esc(x.phone)+'</p><button class="secondary" onclick="deleteSafetyContact(\''+x.id+'\')">Excluir</button></div>').join('')||'Nenhum contato salvo.'}
+window.deleteSafetyContact=async id=>{const {error}=await sb.from('safety_contacts').delete().eq('id',id);if(error)toast('Não foi possível excluir.');else loadContacts()};
+$('#saveContact').onclick=async()=>{const {data:{user}}=await sb.auth.getUser();if(!user){toast('Entre na sua conta primeiro.');screen('account');return}const name=$('#contactName').value.trim(),phone=$('#contactPhone').value.trim();if(!name||!phone){toast('Informe nome e telefone.');return}const {error}=await sb.from('safety_contacts').insert({user_id:user.id,contact_name:name,phone});if(error){toast('Erro ao salvar contato: '+error.message);return}$('#contactName').value='';$('#contactPhone').value='';loadContacts();toast('Contato protegido salvo.')};
+$('#startRecord').onclick=async()=>{try{mediaStream=await navigator.mediaDevices.getUserMedia({audio:true,video:true});recordChunks=[];mediaRecorder=new MediaRecorder(mediaStream);mediaRecorder.ondataavailable=e=>{if(e.data.size)recordChunks.push(e.data)};mediaRecorder.onstop=()=>{const blob=new Blob(recordChunks,{type:mediaRecorder.mimeType||'video/webm'});const video=$('#evidencePreview');video.src=URL.createObjectURL(blob);video.style.display='block';$('#recordStatus').textContent='Registro concluído e disponível apenas nesta sessão. Salve somente se houver necessidade e proteja o arquivo.';mediaStream.getTracks().forEach(t=>t.stop())};mediaRecorder.start();$('#recordStatus').textContent='Registro ativo. Avise as pessoas envolvidas. Toque em Parar para encerrar.';$('#startRecord').disabled=true;$('#stopRecord').disabled=false}catch(e){$('#recordStatus').textContent='Não foi possível acessar câmera/microfone: '+e.message}};
+$('#stopRecord').onclick=()=>{if(mediaRecorder&&mediaRecorder.state!=='inactive')mediaRecorder.stop();$('#startRecord').disabled=false;$('#stopRecord').disabled=true};
+sb.auth.onAuthStateChange((_event,session)=>{if(session)loadContacts()});
+
+if(window.L){map=L.map('map',{zoomControl:false}).setView([-21.7642,-43.3503],13);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);L.control.zoom({position:'bottomright'}).addTo(map);marker=L.marker([-21.7642,-43.3503]).addTo(map).bindPopup('Juiz de Fora, MG')}
+</script></body></html>
