@@ -16,4 +16,5 @@ $('#ask').onclick=()=>{if(!$('#from').value.trim()||!$('#to').value.trim()){aler
 function render(){let a=get();$('#list').innerHTML=a.length?a.map(t=>'<div class="trip"><b>'+t.mode+'</b><p>📍 '+t.from+'<br>🏁 '+t.to+'</p><small>'+t.status+'</small></div>').join(''):'Nenhuma solicitação ainda.'}
 $('#save').onclick=()=>{localStorage.setItem('rmobilDriver',JSON.stringify({name:$('#driverName').value,vehicle:$('#vehicle').value,plate:$('#plate').value}));alert('Cadastro local salvo.')};
 $('#online').onclick=()=>{online=!online;$('#driverStatus').textContent=online?'Disponível — simulação local':'Offline';$('#offers').textContent=online?'Ofertas de teste serão exibidas aqui quando houver pedidos neste aparelho.':''};
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
 </script></body></html>
