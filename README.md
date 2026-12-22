@@ -2,25 +2,31 @@
 
 Aplicativo web/PWA para mobilidade urbana, corridas e entregas em Juiz de Fora (MG).
 
-## Recursos implementados na interface
-- Tema escuro grafite e âmbar, responsivo para celular.
-- Mapa Leaflet com base OpenStreetMap.
-- Busca de endereços com sugestões (Photon/Komoot).
-- Cálculo de rota e distância/tempo estimados via OSRM.
-- Atalho de navegação para Waze.
-- Autenticação Supabase (criar conta, entrar e sair).
-- Solicitação autenticada de corridas de carro e moto na tabela `ride_trips`.
-- Cadastro inicial de veículo vinculado à conta.
-- Localização do motorista gravada em `driver_live_locations` quando autorizado.
-- PWA e cache do shell do aplicativo.
+## O que está conectado nesta etapa
+- Interface responsiva para celular, tema escuro grafite e âmbar.
+- Mapa Leaflet/OpenStreetMap, busca Photon/Komoot, rota estimada OSRM e atalho externo para Waze.
+- Autenticação Supabase.
+- Solicitação de corrida de carro e moto salva em `ride_trips`.
+- Distribuição inicial para até cinco motoristas aprovados, com localização recente, por meio de `dispatch_ride`.
+- Aceitação concorrente e protegida por `accept_ride_offer`: somente um motorista pode assumir cada corrida.
+- Disponibilidade do motorista e atualização periódica de localização enquanto o app está aberto.
+- Consulta de ofertas e viagens pela conta; ações de a caminho, iniciar, finalizar e cancelar.
+- Área RMobil Protege: ligação para 190, registro de ocorrência, contatos de confiança e captura voluntária local de áudio/vídeo.
+- PWA com cache básico do shell estático.
 
-## Limitações importantes antes de operação comercial
-- O serviço de despacho/seleção de motoristas, aceite concorrente, notificações e rastreamento ao vivo completo ainda precisa ser implantado e testado.
-- Entrega avulsa ainda não está conectada ao fluxo seguro de despacho.
-- A rota OSRM pública é estimativa e não fornece trânsito ao vivo nem SLA de produção. Waze abre a navegação externa.
-- Cartão nesta etapa significa pagamento presencial na maquininha do motorista. Cobrança online exige contrato/conta e credenciais de um provedor de pagamentos; não armazenar dados de cartão no RMobil.
-- Tarifas e percentuais de motorista/plataforma precisam ser definidos e aprovados antes de ativar cotações e repasses.
-- A aprovação de documentos e cadastro do motorista é necessária antes de aceitar corridas.
-- Endereçamento gratuito usa serviços públicos de terceiros, sujeitos a limites e disponibilidade.
+## O que ainda NÃO está pronto para operação comercial
+- O cadastro de motorista exige aprovação manual. A aprovação deve ser feita por operador autorizado; o próprio motorista não pode se aprovar.
+- O despacho é uma primeira versão por proximidade aproximada e não tem push notification. O motorista precisa manter o app aberto; o PWA pode ser suspenso em segundo plano.
+- O passageiro ainda não vê a posição do motorista movendo-se no mapa em tempo real. O histórico atualiza o estado periodicamente.
+- Entrega avulsa não está conectada ao fluxo de despacho de corridas.
+- Não há provedor de pagamento conectado. Dinheiro, Pix e cartão na maquininha são formas de acerto externo; cartão não é cobrado dentro do app e Pix não é confirmado automaticamente.
+- Tarifas, percentuais, repasses e liquidação financeira precisam de definição e integração com um provedor contratado.
+- Áudio/vídeo é uma captura voluntária no navegador e fica somente na sessão do aparelho; não há upload, armazenamento seguro em nuvem nem fluxo de acesso para equipe de segurança.
+- O botão 190 abre a ligação do telefone. O RMobil não aciona a polícia nem envia localização automaticamente.
+- O cache offline mantém apenas a estrutura básica do PWA; autenticação, mapas, busca de endereço, despacho e sincronização exigem internet.
+- OSRM/Photon/OpenStreetMap são serviços externos públicos, sem garantia de trânsito ao vivo ou disponibilidade comercial.
 
-Não utilizar para operação comercial até concluir os itens acima, testes de segurança/RLS, testes em aparelhos diferentes e homologação de pagamentos.
+## Homologação obrigatória
+Antes de divulgar ou operar com passageiros, testar com contas separadas de passageiro e motorista em aparelhos diferentes, aprovar cadastro de teste, solicitar e aceitar uma corrida, validar estados, localização, cancelamento, RLS, permissões e falhas de conexão. Revisar também LGPD, termos, suporte e resposta a incidentes.
+
+**Status:** integração inicial de corridas e segurança gravada no banco; ainda não homologada para operação comercial.
