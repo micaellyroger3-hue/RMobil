@@ -16,10 +16,10 @@ label{display:block;font-size:11px;color:var(--muted);font-weight:700;margin:13p
 <section id="home" class="screen active"><div class="card"><div class="eyebrow">VAMOS LÁ</div><h2 style="font-size:19px;margin-top:5px">Para onde vamos?</h2>
 <div class="modes"><button class="mode sel" data-m="Corrida"><span class="ico">🚗</span>Corrida</button><button class="mode" data-m="Moto"><span class="ico">🏍️</span>Moto</button><button class="mode" data-m="Entrega"><span class="ico">📦</span>Entrega</button></div>
 <label>De onde vamos sair?</label><div class="fieldicon origin"><input id="from" autocomplete="off" placeholder="Comece a digitar o endereço"><div id="fromSuggestions" class="suggestions"></div></div><label>Para onde?</label><div class="fieldicon dest"><input id="to" autocomplete="off" placeholder="Rua, número, bairro..."><div id="toSuggestions" class="suggestions"></div></div>
-<div class="row2"><div><label>Pagamento</label><select id="pay"><option>Dinheiro</option><option>Pix</option><option>Cartão de crédito na maquininha</option><option>Cartão de débito na maquininha</option></select></div><div><label>Quando?</label><select id="when"><option>Agora</option><option>Agendar depois</option></select></div></div>
+<div id="packageField" style="display:none"><label>O que será transportado?</label><input id="packageDescription" maxlength="160" placeholder="Ex.: documento, compra, pacote pequeno"></div><div class="row2"><div><label>Pagamento</label><select id="pay"><option>Dinheiro</option><option>Pix</option><option>Cartão de crédito na maquininha</option><option>Cartão de débito na maquininha</option></select></div><div><label>Quando?</label><select id="when"><option>Agora</option><option>Agendar depois</option></select></div></div>
 <button class="primary" id="ask">Solicitar RMobil</button><p class="hint" id="connectionHint">Entre na sua conta para salvar a solicitação na plataforma e acompanhar em outros aparelhos.</p></div>
-<div class="card"><div class="triptop"><h2>Mapa da cidade</h2><span class="eyebrow">JUIZ DE FORA</span></div><div id="map" class="map"></div><div class="row2" style="margin-top:10px"><button class="secondary" id="locate">◎ Minha localização</button><button class="secondary" id="waze">↗ Abrir no Waze</button></div><div id="routeInfo" class="mapnote">Digite origem e destino para ver a rota.</div><p class="mapnote">O mapa precisa de internet. Localização depende da permissão do celular.</p></div></section>
-<section id="history" class="screen"><div class="card"><div class="eyebrow">SEU HISTÓRICO</div><h2 style="font-size:20px;margin-top:5px">Minhas solicitações</h2><div id="list" class="empty">Nenhuma solicitação ainda.</div></div></section>
+<div class="card"><div class="triptop"><h2>Mapa da cidade</h2><span class="eyebrow">JUIZ DE FORA</span></div><div id="map" class="map"></div><div class="row2" style="margin-top:10px"><button class="secondary" id="locate">◎ Minha localização</button><button class="secondary" id="waze">↗ Abrir no Waze</button></div><div id="routeInfo" class="mapnote">Digite origem e destino para ver a rota.</div><p class="mapnote">Mapa real OpenStreetMap. A rota é estimada e não inclui trânsito ao vivo.</p></div></section>
+<section id="history" class="screen"><div class="card"><div class="eyebrow">SEU HISTÓRICO</div><h2 style="font-size:20px;margin-top:5px">Minhas solicitações</h2><div id="list" class="empty">Nenhuma solicitação ainda.</div><div id="trackingBox" style="display:none;margin-top:14px"><h2>🚘 Acompanhe sua viagem</h2><div id="trackingStatus" class="muted">Aguardando atualização do motorista...</div><div id="trackingMap" class="map" style="height:220px;margin-top:9px"></div><p class="mapnote">A posição é atualizada enquanto o motorista compartilha a localização e mantém o aplicativo ativo.</p></div></div></section>
 <section id="driver" class="screen"><div class="card"><div class="eyebrow">PARCEIRO RMOBIL</div><h2 style="font-size:20px;margin-top:5px">Área do motorista</h2><div class="triptop"><span class="muted">Disponibilidade</span><button id="online" class="switch">FICAR OFFLINE</button></div><p id="driverStatus" class="muted">Você está offline.</p></div>
 <div class="card"><h2>Seus dados</h2><label>Nome completo</label><input id="driverName" placeholder="Como podemos chamar você?"><div class="row2"><div><label>Veículo</label><select id="vehicle"><option>Carro</option><option>Motocicleta</option></select></div><div><label>Placa</label><input id="plate" placeholder="ABC1D23"></div></div><label>Telefone</label><input id="phone" placeholder="(32) 99999-9999" inputmode="tel"><button class="primary" id="save">Salvar cadastro</button><p class="hint">Cadastro enviado para análise. Você só poderá ficar online após aprovação da equipe RMobil.</p></div>
 <div class="card"><h2>Chamados disponíveis</h2><div id="offers" class="empty">Fique disponível para ver ofertas de demonstração.</div></div></section>
@@ -30,9 +30,9 @@ const $=s=>document.querySelector(s);let mode='Corrida',online=false,installProm
 const get=()=>JSON.parse(localStorage.getItem('rmobilTrips')||'[]'),set=x=>localStorage.setItem('rmobilTrips',JSON.stringify(x));
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(window.tt);window.tt=setTimeout(()=>e.style.display='none',2600)}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function screen(id){document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='history')render();if(id==='driver')renderOffers();if(id==='safety')loadContacts()}
+function screen(id){document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='history'){render();setTimeout(initTrackingMap,120)}if(id==='driver')renderOffers();if(id==='safety')loadContacts()}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>screen(b.dataset.tab));
-document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('sel',x===b));$('#to').placeholder=mode==='Entrega'?'Endereço de entrega':'Digite o endereço de destino'});
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('sel',x===b));$('#to').placeholder=mode==='Entrega'?'Endereço de entrega':'Digite o endereço de destino';$('#packageField').style.display=mode==='Entrega'?'block':'none';$('#ask').textContent=mode==='Entrega'?'Solicitar entrega':'Solicitar RMobil'});
 
 async function createTrip(){
  const from=$('#from').value.trim(),to=$('#to').value.trim();
@@ -40,15 +40,23 @@ async function createTrip(){
  if(!fromPlace||!toPlace){toast('Escolha os endereços na lista de sugestões para calcular a rota.');return}
  const {data:{user},error:authError}=await sb.auth.getUser();
  if(authError||!user){toast('Entre ou crie sua conta antes de solicitar.');screen('account');return}
- if(mode==='Entrega'){toast('Entrega avulsa ainda não está liberada nesta versão.');return}
- const payload={customer_id:user.id,ride_type:mode==='Moto'?'motorcycle':'car',state:'requested',pickup:{label:fromPlace.label,latitude:fromPlace.lat,longitude:fromPlace.lon},dropoff:{label:toPlace.label,latitude:toPlace.lat,longitude:toPlace.lon},distance_meters:window.lastRoute?.distance||null,duration_seconds:window.lastRoute?.duration||null,estimated_fare:window.lastRoute?Math.max(7,Math.round((7+window.lastRoute.distance/1000*2.2)*100)/100):7,payment_method:$('#pay').value==='Dinheiro'?'cash':$('#pay').value==='Pix'?'pix':'card',payment_state:'pending'};
+ const distance=window.lastRoute?.distance||null;
+ const fare=window.lastRoute?Math.max(7,Math.round((7+window.lastRoute.distance/1000*2.2)*100)/100):7;
+ if(mode==='Entrega'){
+   const {data:deliveryId,error}=await sb.rpc('create_delivery_job',{p_pickup:{label:fromPlace.label,latitude:fromPlace.lat,longitude:fromPlace.lon},p_dropoff:{label:toPlace.label,latitude:toPlace.lat,longitude:toPlace.lon},p_package_description:$('#packageDescription').value.trim(),p_distance_meters:distance,p_quoted_total:Math.max(5,fare)});
+   if(error){toast('Não foi possível criar a entrega: '+error.message);return}
+   const {data:sent,error:dispatchError}=await sb.rpc('dispatch_delivery_job',{p_delivery_id:deliveryId});
+   if(dispatchError)toast('Entrega salva; distribuição pendente: '+dispatchError.message);
+   else toast(sent>0?'Entrega enviada para '+sent+' entregador(es).':'Entrega registrada. Aguardando entregador aprovado disponível.');
+   screen('history');return;
+ }
+ const payload={customer_id:user.id,ride_type:mode==='Moto'?'motorcycle':'car',state:'requested',pickup:{label:fromPlace.label,latitude:fromPlace.lat,longitude:fromPlace.lon},dropoff:{label:toPlace.label,latitude:toPlace.lat,longitude:toPlace.lon},distance_meters:distance,duration_seconds:window.lastRoute?.duration||null,estimated_fare:fare,payment_method:$('#pay').value==='Dinheiro'?'cash':$('#pay').value==='Pix'?'pix':'card',payment_state:'pending'};
  const {data,error}=await sb.from('ride_trips').insert(payload).select().single();
  if(error){console.error(error);toast('Não foi possível enviar: '+error.message);return}
  const {data:sent,error:dispatchError}=await sb.rpc('dispatch_ride',{p_trip_id:data.id});
- const a=get();a.unshift({id:data.id,mode,from,to,pay:$('#pay').value,status:dispatchError?'Solicitada — distribuição pendente':sent>0?'Procurando motorista':'Aguardando motorista aprovado',created:new Date().toLocaleString('pt-BR')});set(a);
- if(dispatchError){console.error(dispatchError);toast('Pedido salvo, mas a distribuição falhou: '+dispatchError.message)}
- else if(sent>0)toast('Solicitação enviada. '+sent+' motorista(s) receberam a oferta.')
- else toast('Pedido registrado. Ainda não há motorista aprovado disponível por perto.');
+ if(dispatchError)toast('Pedido salvo, mas a distribuição falhou: '+dispatchError.message);
+ else if(sent>0)toast('Solicitação enviada. '+sent+' motorista(s) receberam a oferta.');
+ else toast('Pedido registrado. Aguardando motorista aprovado disponível.');
  screen('history');
 }
 $('#ask').onclick=createTrip;
@@ -56,14 +64,36 @@ $('#ask').onclick=createTrip;
 async function render(){
  const {data:trips,error}=await sb.rpc('get_my_ride_trips');
  if(error){$('#list').innerHTML='<div class="empty">Não foi possível atualizar o histórico: '+esc(error.message)+'</div>';return}
- const a=trips||[];
- $('#list').className=a.length?'':'empty';
- $('#list').innerHTML=a.length?a.map(t=>{
-   const labels={requested:'Solicitada',searching:'Procurando motorista',accepted:'Motorista aceitou',driver_arriving:'Motorista a caminho',in_progress:'Em andamento',completed:'Concluída',cancelled:'Cancelada'};
-   const cancelable=['requested','searching','accepted','driver_arriving'].includes(t.state);
-   return '<div class="trip"><div class="triptop"><b>'+(t.ride_type==='motorcycle'?'Moto':'Corrida')+'</b><span class="status">'+(labels[t.state]||esc(t.state))+'</span></div><p class="muted">📍 '+esc(t.pickup?.label||'Origem')+'<br>🏁 '+esc(t.dropoff?.label||'Destino')+'</p><span class="muted">R$ '+Number(t.estimated_fare||0).toFixed(2).replace('.',',')+' · '+new Date(t.requested_at).toLocaleString('pt-BR')+'</span>'+(cancelable&&t.customer_id?'<button class="secondary" style="width:100%;margin-top:10px" onclick="window.changeRideState(\''+t.trip_id+'\',\'cancel\')">Cancelar solicitação</button>':'')+'</div>';
- }).join(''):'Nenhuma solicitação ainda.';
+ const {data:deliveries,error:deliveryError}=await sb.rpc('get_my_deliveries');
+ const a=trips||[],d=deliveries||[];
+ const labels={requested:'Solicitada',searching:'Procurando motorista',accepted:'Motorista aceitou',driver_arriving:'Motorista a caminho',in_progress:'Em andamento',completed:'Concluída',cancelled:'Cancelada'};
+ const rideHtml=a.map(t=>{const cancelable=['requested','searching','accepted','driver_arriving'].includes(t.state);return '<div class="trip"><div class="triptop"><b>'+(t.ride_type==='motorcycle'?'Moto':'Corrida')+'</b><span class="status">'+(labels[t.state]||esc(t.state))+'</span></div><p class="muted">📍 '+esc(t.pickup?.label||'Origem')+'<br>🏁 '+esc(t.dropoff?.label||'Destino')+'</p><span class="muted">R$ '+Number(t.estimated_fare||0).toFixed(2).replace('.',',')+' · '+new Date(t.requested_at).toLocaleString('pt-BR')+'</span>'+(cancelable&&t.customer_id?'<button class="secondary" style="width:100%;margin-top:10px" onclick="window.changeRideState(\''+t.trip_id+'\',\'cancel\')">Cancelar solicitação</button>':'')+'</div>'}).join('');
+ const dl={pending:'Solicitada',offered:'Procurando entregador',accepted:'Entregador aceitou',pickup:'Coleta realizada',in_transit:'A caminho',delivered:'Entregue',cancelled:'Cancelada'};
+ const deliveryHtml=d.map(t=>{const can=['pending','offered','accepted'].includes(t.state)&&t.requested_by;return '<div class="trip"><div class="triptop"><b>📦 Entrega avulsa</b><span class="status">'+(dl[t.state]||esc(t.state))+'</span></div><p class="muted">📍 '+esc(t.pickup?.label||'Coleta')+'<br>🏁 '+esc(t.dropoff?.label||'Destino')+'</p><span class="muted">Recebimento do entregador: R$ '+Number(t.courier_earning||0).toFixed(2).replace('.',',')+' · Total: R$ '+Number(t.quoted_total||0).toFixed(2).replace('.',',')+'</span>'+(can?'<button class="secondary" style="width:100%;margin-top:10px" onclick="window.changeDeliveryState(\''+t.delivery_id+'\',\'cancel\')">Cancelar entrega</button>':'')+'</div>'}).join('');
+ $('#list').className=(rideHtml||deliveryHtml)?'':'empty';
+ $('#list').innerHTML=rideHtml+deliveryHtml||((error||deliveryError)?'Não foi possível carregar o histórico.':'Nenhuma solicitação ainda.');
+ await trackCurrentTrip();
 }
+let trackingMap=null,trackingDriverMarker=null,trackingDestMarker=null,trackingTimer=null;
+function initTrackingMap(){const el=$('#trackingMap');if(!el||!window.L)return;if(!trackingMap){trackingMap=L.map(el,{zoomControl:false}).setView([-21.7642,-43.3503],13);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(trackingMap);L.control.zoom({position:'bottomright'}).addTo(trackingMap)}setTimeout(()=>trackingMap.invalidateSize(),150)}
+async function trackCurrentTrip(){
+ const box=$('#trackingBox');if(!box)return;
+ const [{data:rides},{data:deliveries}]=await Promise.all([sb.rpc('get_my_ride_trips'),sb.rpc('get_my_deliveries')]);
+ const ride=(rides||[]).find(t=>t.driver_id&&['accepted','driver_arriving','in_progress'].includes(t.state));
+ const delivery=(deliveries||[]).find(t=>t.courier_id&&['accepted','pickup','in_transit'].includes(t.state));
+ const job=ride?{driver:ride.driver_id,destination:ride.dropoff,label:ride.state==='accepted'?'Motorista aceitou a corrida':ride.state==='driver_arriving'?'Motorista a caminho':'Corrida em andamento'}:delivery?{driver:delivery.courier_id,destination:delivery.dropoff,label:delivery.state==='accepted'?'Entregador aceitou':delivery.state==='pickup'?'Coleta realizada':'Entrega a caminho'}:null;
+ if(!job){box.style.display='none';if(trackingTimer){clearInterval(trackingTimer);trackingTimer=null}return}
+ box.style.display='block';$('#trackingStatus').textContent=job.label+' · atualizando localização...';initTrackingMap();
+ const {data:loc,error}=await sb.from('driver_live_locations').select('latitude,longitude,updated_at,heading').eq('user_id',job.driver).maybeSingle();
+ if(error||!loc){$('#trackingStatus').textContent=job.label+' · aguardando localização do profissional.';return}
+ const point=[Number(loc.latitude),Number(loc.longitude)];if(!Number.isFinite(point[0])||!Number.isFinite(point[1]))return;
+ if(!trackingMap)return;
+ if(!trackingDriverMarker)trackingDriverMarker=L.marker(point).addTo(trackingMap).bindPopup('Motorista / entregador');
+ else trackingDriverMarker.setLatLng(point);
+ if(job.destination?.latitude&&job.destination?.longitude){const dest=[Number(job.destination.latitude),Number(job.destination.longitude)];if(!trackingDestMarker)trackingDestMarker=L.marker(dest).addTo(trackingMap).bindPopup('Destino');else trackingDestMarker.setLatLng(dest);trackingMap.fitBounds(L.latLngBounds([point,dest]),{padding:[25,25],maxZoom:15})}else trackingMap.setView(point,15);
+ $('#trackingStatus').textContent=job.label+' · última atualização '+new Date(loc.updated_at).toLocaleTimeString('pt-BR');
+}
+window.changeDeliveryState=async(id,action)=>{const {data,error}=await sb.rpc('advance_delivery_state',{p_delivery_id:id,p_action:action});if(error){toast(error.message);return}toast('Entrega atualizada: '+data);await render();await renderOffers()};
 window.changeRideState=async(id,action)=>{
  const {data,error}=await sb.rpc('advance_ride_state',{p_trip_id:id,p_action:action});
  if(error){toast(error.message);return}
@@ -100,36 +130,31 @@ $('#online').onclick=async()=>{
 
 
 async function renderOffers(){
- if(!online){$('#offers').innerHTML='<div class="empty">Ative sua disponibilidade para receber ofertas reais. O cadastro precisa estar aprovado.</div>';return}
- const [{data:offers,error:offerError},{data:trips,error:tripError}] = await Promise.all([
-   sb.rpc('get_my_ride_offers'),sb.rpc('get_my_ride_trips')
+ if(!online){$('#offers').innerHTML='<div class="empty">Ative sua disponibilidade para receber corridas e entregas. Cadastro aprovado obrigatório.</div>';return}
+ const [{data:offers,error:offerError},{data:trips,error:tripError},{data:deliveryOffers,error:deliveryError},{data:deliveries,error:deliveriesError}]=await Promise.all([
+  sb.rpc('get_my_ride_offers'),sb.rpc('get_my_ride_trips'),sb.rpc('get_my_delivery_offers'),sb.rpc('get_my_deliveries')
  ]);
- if(offerError||tripError){$('#offers').innerHTML='<div class="empty">Não foi possível carregar corridas: '+esc((offerError||tripError).message)+'</div>';return}
- const pending=offers||[], active=(trips||[]).filter(t=>t.driver_id&&['accepted','driver_arriving','in_progress'].includes(t.state));
  const labels={accepted:'Aceita',driver_arriving:'A caminho',in_progress:'Em andamento'};
- const activeHtml=active.map(t=>{
-   let actions='';
-   if(t.state==='accepted')actions='<button class="secondary" onclick="window.changeRideState(\''+t.trip_id+'\',\'arriving\')">Estou a caminho</button>';
-   if(t.state==='driver_arriving')actions='<button class="primary" onclick="window.changeRideState(\''+t.trip_id+'\',\'start\')">Iniciar corrida</button>';
-   if(t.state==='in_progress')actions='<button class="primary" onclick="window.changeRideState(\''+t.trip_id+'\',\'complete\')">Finalizar corrida</button>';
-   return '<div class="trip"><div class="triptop"><b>Corrida em atendimento</b><span class="status">'+labels[t.state]+'</span></div><p class="muted">📍 '+esc(t.pickup?.label||'Origem')+'<br>🏁 '+esc(t.dropoff?.label||'Destino')+'</p>'+actions+'</div>';
- }).join('');
- const pendingHtml=pending.map(t=>'<div class="trip"><div class="triptop"><b>'+esc(t.ride_type==='motorcycle'?'Moto':'Corrida')+'</b><span class="status">OFERTA REAL</span></div><p class="muted">📍 '+esc(t.pickup?.label||'Origem')+'<br>🏁 '+esc(t.dropoff?.label||'Destino')+'</p><p class="muted">Valor estimado: R$ '+Number(t.offered_fare||0).toFixed(2).replace('.',',')+' · expira '+new Date(t.expires_at).toLocaleTimeString('pt-BR')+'</p><button class="primary" onclick="window.acceptRideOffer(\''+t.offer_id+'\')">Aceitar corrida</button></div>').join('');
- $('#offers').innerHTML=(activeHtml||'')+(pendingHtml||'')||'<div class="empty">Nenhuma oferta no momento.</div>';
+ const active=(trips||[]).filter(t=>t.driver_id&&['accepted','driver_arriving','in_progress'].includes(t.state));
+ const activeHtml=active.map(t=>{let action='';if(t.state==='accepted')action='<button class="secondary" onclick="window.changeRideState(\''+t.trip_id+'\',\'arriving\')">Estou a caminho</button>';if(t.state==='driver_arriving')action='<button class="primary" onclick="window.changeRideState(\''+t.trip_id+'\',\'start\')">Iniciar corrida</button>';if(t.state==='in_progress')action='<button class="primary" onclick="window.changeRideState(\''+t.trip_id+'\',\'complete\')">Finalizar corrida</button>';return '<div class="trip"><b>🚘 Corrida</b><span class="status"> '+labels[t.state]+'</span><p class="muted">📍 '+esc(t.pickup?.label||'Origem')+'<br>🏁 '+esc(t.dropoff?.label||'Destino')+'</p>'+action+'</div>'}).join('');
+ const pendingHtml=(offers||[]).map(t=>'<div class="trip"><b>🚘 '+(t.ride_type==='motorcycle'?'Moto':'Corrida')+'</b><p class="muted">📍 '+esc(t.pickup?.label||'Origem')+'<br>🏁 '+esc(t.dropoff?.label||'Destino')+'</p><p class="muted">Você recebe: R$ '+Number(t.driver_earning||0).toFixed(2).replace('.',',')+' · expira '+new Date(t.expires_at).toLocaleTimeString('pt-BR')+'</p><button class="primary" onclick="window.acceptRideOffer(\''+t.offer_id+'\')">Aceitar corrida</button></div>').join('');
+ const activeD=(deliveries||[]).filter(t=>t.courier_id&&['accepted','pickup','in_transit'].includes(t.state));
+ const activeDHtml=activeD.map(t=>{let action='';if(t.state==='accepted')action='<button class="secondary" onclick="window.changeDeliveryState(\''+t.delivery_id+'\',\'pickup\')">Confirmar coleta</button>';if(t.state==='pickup')action='<button class="primary" onclick="window.changeDeliveryState(\''+t.delivery_id+'\',\'start\')">Iniciar entrega</button>';if(t.state==='in_transit')action='<button class="primary" onclick="window.changeDeliveryState(\''+t.delivery_id+'\',\'complete\')">Confirmar entrega</button>';return '<div class="trip"><b>📦 Entrega em atendimento</b><p class="muted">📍 '+esc(t.pickup?.label||'Coleta')+'<br>🏁 '+esc(t.dropoff?.label||'Destino')+'</p><p class="muted">Você recebe: R$ '+Number(t.courier_earning||0).toFixed(2).replace('.',',')+'</p>'+action+'</div>'}).join('');
+ const pendingD=(deliveryOffers||[]).map(t=>'<div class="trip"><b>📦 NOVA ENTREGA</b><p class="muted">📍 '+esc(t.pickup?.label||'Coleta')+'<br>🏁 '+esc(t.dropoff?.label||'Destino')+'<br>'+esc(t.package_description||'Pacote')+'</p><p class="muted">Você recebe: R$ '+Number(t.courier_earning||0).toFixed(2).replace('.',',')+' · expira '+new Date(t.expires_at).toLocaleTimeString('pt-BR')+'</p><button class="primary" onclick="window.acceptDeliveryOffer(\''+t.offer_id+'\')">Aceitar entrega</button></div>').join('');
+ const errs=[offerError,tripError,deliveryError,deliveriesError].filter(Boolean);
+ $('#offers').innerHTML=(activeHtml+pendingHtml+activeDHtml+pendingD)|| (errs.length?'<div class="empty">Erro ao carregar ofertas: '+esc(errs[0].message)+'</div>':'<div class="empty">Nenhuma corrida ou entrega no momento.</div>');
 }
-window.acceptRideOffer=async id=>{
- const {data,error}=await sb.rpc('accept_ride_offer',{p_offer_id:id});
- if(error){toast('Não foi possível aceitar: '+error.message);renderOffers();return}
- toast('Corrida aceita!');await renderOffers();
-};
-
-setInterval(()=>{if(online&&$('#driver').classList.contains('active'))renderOffers();if($('#history').classList.contains('active'))render()},8000);
+window.acceptRideOffer=async id=>{const {error}=await sb.rpc('accept_ride_offer',{p_offer_id:id});if(error){toast('Não foi possível aceitar: '+error.message);renderOffers();return}toast('Corrida aceita!');await renderOffers()};
+window.acceptDeliveryOffer=async id=>{const {error}=await sb.rpc('accept_delivery_offer',{p_offer_id:id});if(error){toast('Não foi possível aceitar: '+error.message);renderOffers();return}toast('Entrega aceita!');await renderOffers()};
 
 
-$('#save').onclick=async()=>{const {data:{user}}=await sb.auth.getUser();if(!user){toast('Entre na sua conta primeiro.');screen('account');return}const row={user_id:user.id,vehicle_type:$('#vehicle').value==='Motocicleta'?'motorcycle':'car',plate_number:$('#plate').value.trim(),active:true};const {data:old}=await sb.from('driver_vehicle_profiles').select('id').eq('user_id',user.id).maybeSingle();const result=old?await sb.from('driver_vehicle_profiles').update(row).eq('id',old.id):await sb.from('driver_vehicle_profiles').insert(row);if(result.error){toast('Erro ao salvar cadastro: '+result.error.message);return}const {error:profileError}=await sb.from('profiles').upsert({id:user.id,full_name:$('#driverName').value.trim(),phone:$('#phone').value.trim()});if(profileError){toast('Veículo salvo; perfil: '+profileError.message);return}toast('Cadastro enviado para análise. Após aprovação, você poderá receber ofertas.');};
+setInterval(()=>{if(online&&$('#driver').classList.contains('active'))renderOffers();if($('#history').classList.contains('active')){render();trackCurrentTrip()}},5000);
+
+
+$('#save').onclick=async()=>{const {data:{user}}=await sb.auth.getUser();if(!user){toast('Entre na sua conta primeiro.');screen('account');return}const vehicle=$('#vehicle').value==='Motocicleta'?'motorcycle':'car';const profile=await sb.from('profiles').upsert({id:user.id,full_name:$('#driverName').value.trim(),phone:$('#phone').value.trim()});if(profile.error){toast('Perfil: '+profile.error.message);return}const row={user_id:user.id,vehicle_type:vehicle,plate_number:$('#plate').value.trim(),active:true,verification_state:'pending'};const {data:old}=await sb.from('driver_vehicle_profiles').select('id').eq('user_id',user.id).maybeSingle();const result=old?await sb.from('driver_vehicle_profiles').update(row).eq('id',old.id):await sb.from('driver_vehicle_profiles').insert(row);if(result.error){toast('Cadastro de motorista: '+result.error.message);return}const courier=await sb.rpc('register_courier',{p_vehicle_type:vehicle,p_plate_number:$('#plate').value.trim()});if(courier.error){toast('Motorista salvo; cadastro de entregador: '+courier.error.message);return}toast('Cadastro enviado para análise para corridas e entregas.');};
 
 const d=JSON.parse(localStorage.getItem('rmobilDriver')||'{}');$('#driverName').value=d.name||'';$('#vehicle').value=d.vehicle||'Carro';$('#plate').value=d.plate||'';$('#phone').value=d.phone||'';
-$('#locate').onclick=()=>{if(!navigator.geolocation){toast('Localização não disponível.');return}navigator.geolocation.getCurrentPosition(p=>{const lat=p.coords.latitude,lng=p.coords.longitude;$('#from').value=lat.toFixed(5)+', '+lng.toFixed(5);if(map){map.setView([lat,lng],16);if(marker)marker.remove();marker=L.marker([lat,lng]).addTo(map).bindPopup('Você está aqui').openPopup()}toast('Localização preenchida.')},()=>toast('Permita o acesso à localização no celular.'),{enableHighAccuracy:true,timeout:12000})};
+$('#locate').onclick=()=>{if(!navigator.geolocation){toast('Localização não disponível.');return}navigator.geolocation.getCurrentPosition(async p=>{const lat=p.coords.latitude,lng=p.coords.longitude;try{const r=await fetch('https://photon.komoot.io/reverse?lat='+lat+'&lon='+lng+'&lang=pt');const j=await r.json();const x=j.features?.[0];const label=x?[x.properties.name,x.properties.street,x.properties.housenumber,x.properties.district,x.properties.city,x.properties.state].filter(Boolean).join(', '):'Minha localização';$('#from').value=label;fromPlace={label,lat,lon:lng};}catch(e){$('#from').value=lat.toFixed(5)+', '+lng.toFixed(5);fromPlace={label:$('#from').value,lat,lon:lng}}if(map){map.setView([lat,lng],16);if(marker)marker.remove();marker=L.marker([lat,lng]).addTo(map).bindPopup('Você está aqui').openPopup()}if(fromPlace&&toPlace)drawRoute();toast('Localização preenchida como origem.')},()=>toast('Permita o acesso à localização no celular.'),{enableHighAccuracy:true,timeout:12000})};
 $('#install').onclick=async()=>{if(installPrompt){installPrompt.prompt();installPrompt=null}else toast('No Chrome: menu ⋮ → Instalar aplicativo.')};
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
