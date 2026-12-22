@@ -70,6 +70,19 @@ window.changeRideState=async(id,action)=>{
  toast(({driver_arriving:'Motorista a caminho.',in_progress:'Corrida iniciada.',completed:'Corrida finalizada.',cancelled:'Corrida cancelada.'})[data]||'Status atualizado.');
  await render();await renderOffers();
 };
+let driverWatchId=null;
+async function setPresence(on,position){
+ const coords=position?.coords;
+ const {data,error}=await sb.rpc('set_driver_presence',{p_online:on,p_latitude:coords?.latitude??null,p_longitude:coords?.longitude??null,p_heading:coords?.heading??null,p_speed_mps:coords?.speed??null});
+ if(error){toast(error.message);return false}
+ online=!!data;
+ $('#online').classList.toggle('on',online);
+ $('#online').textContent=online?'FICAR OFFLINE':'FICAR ONLINE';
+ $('#driverStatus').textContent=online?'Você está disponível. Mantenha o aplicativo aberto para atualizar sua localização.':'Você está offline.';
+ if(!online&&driverWatchId!==null){navigator.geolocation.clearWatch(driverWatchId);driverWatchId=null}
+ return true;
+}
+$('#online').textContent='FICAR ONLINE';
 $('#online').onclick=async()=>{
  const {data:{user}}=await sb.auth.getUser();
  if(!user){toast('Entre na sua conta primeiro.');screen('account');return}
@@ -84,7 +97,8 @@ $('#online').onclick=async()=>{
 };
 
 
-async async function renderOffers(){
+
+async function renderOffers(){
  if(!online){$('#offers').innerHTML='<div class="empty">Ative sua disponibilidade para receber ofertas reais. O cadastro precisa estar aprovado.</div>';return}
  const [{data:offers,error:offerError},{data:trips,error:tripError}] = await Promise.all([
    sb.rpc('get_my_ride_offers'),sb.rpc('get_my_ride_trips')
