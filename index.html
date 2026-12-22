@@ -53,19 +53,23 @@ async function createTrip(){
 }
 $('#ask').onclick=createTrip;
 
-function render(){const a=get();$('#list').className=a.length?'':'empty';$('#list').innerHTML=a.length?a.map(t=>'<div class="trip"><div class="triptop"><b>'+esc(t.mode)+'</b><span class="status">'+esc(t.status)+'</span></div><p class="muted">📍 '+esc(t.from)+'<br>🏁 '+esc(t.to)+'</p><span class="muted">'+esc(t.pay||'')+' · '+esc(t.created||'')+'</span></div>').join(''):'Nenhuma solicitação ainda.'}
-
-let driverWatchId=null;
-async function setPresence(on,position){
- const coords=position?.coords;
- const {data,error}=await sb.rpc('set_driver_presence',{p_online:on,p_latitude:coords?.latitude??null,p_longitude:coords?.longitude??null,p_heading:coords?.heading??null,p_speed_mps:coords?.speed??null});
- if(error){toast(error.message);return false}
- online=!!data;$('#online').classList.toggle('on',online);$('#online').textContent=online?'FICAR OFFLINE':'FICAR ONLINE';
- $('#driverStatus').textContent=online?'Você está disponível. Mantenha o app aberto para atualizar sua localização.':'Você está offline.';
- if(!online&&driverWatchId!==null){navigator.geolocation.clearWatch(driverWatchId);driverWatchId=null}
- return true;
+async function render(){
+ const {data:trips,error}=await sb.rpc('get_my_ride_trips');
+ if(error){$('#list').innerHTML='<div class="empty">Não foi possível atualizar o histórico: '+esc(error.message)+'</div>';return}
+ const a=trips||[];
+ $('#list').className=a.length?'':'empty';
+ $('#list').innerHTML=a.length?a.map(t=>{
+   const labels={requested:'Solicitada',searching:'Procurando motorista',accepted:'Motorista aceitou',driver_arriving:'Motorista a caminho',in_progress:'Em andamento',completed:'Concluída',cancelled:'Cancelada'};
+   const cancelable=['requested','searching','accepted','driver_arriving'].includes(t.state);
+   return '<div class="trip"><div class="triptop"><b>'+(t.ride_type==='motorcycle'?'Moto':'Corrida')+'</b><span class="status">'+(labels[t.state]||esc(t.state))+'</span></div><p class="muted">📍 '+esc(t.pickup?.label||'Origem')+'<br>🏁 '+esc(t.dropoff?.label||'Destino')+'</p><span class="muted">R$ '+Number(t.estimated_fare||0).toFixed(2).replace('.',',')+' · '+new Date(t.requested_at).toLocaleString('pt-BR')+'</span>'+(cancelable&&t.customer_id?'<button class="secondary" style="width:100%;margin-top:10px" onclick="window.changeRideState(\''+t.trip_id+'\',\'cancel\')">Cancelar solicitação</button>':'')+'</div>';
+ }).join(''):'Nenhuma solicitação ainda.';
 }
-$('#online').textContent='FICAR ONLINE';
+window.changeRideState=async(id,action)=>{
+ const {data,error}=await sb.rpc('advance_ride_state',{p_trip_id:id,p_action:action});
+ if(error){toast(error.message);return}
+ toast(({driver_arriving:'Motorista a caminho.',in_progress:'Corrida iniciada.',completed:'Corrida finalizada.',cancelled:'Corrida cancelada.'})[data]||'Status atualizado.');
+ await render();await renderOffers();
+};
 $('#online').onclick=async()=>{
  const {data:{user}}=await sb.auth.getUser();
  if(!user){toast('Entre na sua conta primeiro.');screen('account');return}
@@ -80,19 +84,30 @@ $('#online').onclick=async()=>{
 };
 
 
-async function renderOffers(){
+async async function renderOffers(){
  if(!online){$('#offers').innerHTML='<div class="empty">Ative sua disponibilidade para receber ofertas reais. O cadastro precisa estar aprovado.</div>';return}
- const {data,error}=await sb.rpc('get_my_ride_offers');
- if(error){$('#offers').innerHTML='<div class="empty">Não foi possível carregar ofertas: '+esc(error.message)+'</div>';return}
- const a=data||[];
- $('#offers').innerHTML=a.length?a.map(t=>'<div class="trip"><div class="triptop"><b>'+esc(t.ride_type==='motorcycle'?'Moto':'Corrida')+'</b><span class="status">OFERTA REAL</span></div><p class="muted">📍 '+esc(t.pickup?.label||'Origem')+'<br>🏁 '+esc(t.dropoff?.label||'Destino')+'</p><p class="muted">Valor estimado: R$ '+Number(t.offered_fare||0).toFixed(2).replace('.',',')+' · expira '+new Date(t.expires_at).toLocaleTimeString('pt-BR')+'</p><button class="primary" onclick="window.acceptRideOffer(\''+t.offer_id+'\')">Aceitar corrida</button></div>').join(''):'<div class="empty">Nenhuma oferta no momento. As ofertas aparecem aqui quando um passageiro solicitar.</div>';
+ const [{data:offers,error:offerError},{data:trips,error:tripError}] = await Promise.all([
+   sb.rpc('get_my_ride_offers'),sb.rpc('get_my_ride_trips')
+ ]);
+ if(offerError||tripError){$('#offers').innerHTML='<div class="empty">Não foi possível carregar corridas: '+esc((offerError||tripError).message)+'</div>';return}
+ const pending=offers||[], active=(trips||[]).filter(t=>t.driver_id&&['accepted','driver_arriving','in_progress'].includes(t.state));
+ const labels={accepted:'Aceita',driver_arriving:'A caminho',in_progress:'Em andamento'};
+ const activeHtml=active.map(t=>{
+   let actions='';
+   if(t.state==='accepted')actions='<button class="secondary" onclick="window.changeRideState(\''+t.trip_id+'\',\'arriving\')">Estou a caminho</button>';
+   if(t.state==='driver_arriving')actions='<button class="primary" onclick="window.changeRideState(\''+t.trip_id+'\',\'start\')">Iniciar corrida</button>';
+   if(t.state==='in_progress')actions='<button class="primary" onclick="window.changeRideState(\''+t.trip_id+'\',\'complete\')">Finalizar corrida</button>';
+   return '<div class="trip"><div class="triptop"><b>Corrida em atendimento</b><span class="status">'+labels[t.state]+'</span></div><p class="muted">📍 '+esc(t.pickup?.label||'Origem')+'<br>🏁 '+esc(t.dropoff?.label||'Destino')+'</p>'+actions+'</div>';
+ }).join('');
+ const pendingHtml=pending.map(t=>'<div class="trip"><div class="triptop"><b>'+esc(t.ride_type==='motorcycle'?'Moto':'Corrida')+'</b><span class="status">OFERTA REAL</span></div><p class="muted">📍 '+esc(t.pickup?.label||'Origem')+'<br>🏁 '+esc(t.dropoff?.label||'Destino')+'</p><p class="muted">Valor estimado: R$ '+Number(t.offered_fare||0).toFixed(2).replace('.',',')+' · expira '+new Date(t.expires_at).toLocaleTimeString('pt-BR')+'</p><button class="primary" onclick="window.acceptRideOffer(\''+t.offer_id+'\')">Aceitar corrida</button></div>').join('');
+ $('#offers').innerHTML=(activeHtml||'')+(pendingHtml||'')||'<div class="empty">Nenhuma oferta no momento.</div>';
 }
 window.acceptRideOffer=async id=>{
  const {data,error}=await sb.rpc('accept_ride_offer',{p_offer_id:id});
  if(error){toast('Não foi possível aceitar: '+error.message);renderOffers();return}
- toast('Corrida aceita! Abra a rota no mapa para iniciar o atendimento.');
- await renderOffers();
+ toast('Corrida aceita!');await renderOffers();
 };
+
 setInterval(()=>{if(online&&$('#driver').classList.contains('active'))renderOffers()},8000);
 
 
