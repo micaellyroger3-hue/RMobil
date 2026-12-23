@@ -100,17 +100,17 @@ const $=s=>document.querySelector(s);let mode='Corrida',online=false,installProm
 const get=()=>JSON.parse(localStorage.getItem('rmobilTrips')||'[]'),set=x=>localStorage.setItem('rmobilTrips',JSON.stringify(x));
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(window.tt);window.tt=setTimeout(()=>e.style.display='none',2600)}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function screen(id){const target=document.getElementById(id);if(!target)return;document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.nav').forEach(x=>{const active=x.dataset.tab===id;x.classList.toggle('active',active);x.setAttribute('aria-current',active?'page':'false')});if(id==='history'){render();setTimeout(initTrackingMap,180)}if(id==='driver')renderOffers();if(id==='safety')loadContacts();if(id==='shopping')renderShopPanel();if(id==='home'){setTimeout(()=>{initMainMap();if(map)map.invalidateSize(true)},180)}}
-document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();screen(b.dataset.tab)}));
+function showScreen(id){const target=document.getElementById(id);if(!target)return;document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.nav').forEach(x=>{const active=x.dataset.tab===id;x.classList.toggle('active',active);x.setAttribute('aria-current',active?'page':'false')});if(id==='history'){render();setTimeout(initTrackingMap,180)}if(id==='driver')renderOffers();if(id==='safety')loadContacts();if(id==='shopping')renderShopPanel();if(id==='home'){setTimeout(()=>{initMainMap();if(map)map.invalidateSize(true)},180)}}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();showScreen(b.dataset.tab)}));
 document.querySelectorAll('[data-tab]').forEach(b=>{b.setAttribute('type','button');b.setAttribute('aria-label',b.textContent.trim())});
-document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('sel',x===b));$('#to').placeholder=mode==='Entrega'?'Endereço de entrega':'Digite o endereço de destino';$('#packageField').style.display=mode==='Entrega'?'block':'none';$('#ask').textContent=mode==='Entrega'?'Solicitar entrega':'Solicitar RMobil'});
+document.querySelectorAll('[data-m]').forEach(b=>{b.type='button';b.setAttribute('aria-pressed',b.classList.contains('sel')?'true':'false');b.addEventListener('click',()=>{mode=b.dataset.m;document.querySelectorAll('[data-m]').forEach(x=>{const active=x===b;x.classList.toggle('sel',active);x.setAttribute('aria-pressed',active?'true':'false')});$('#to').placeholder=mode==='Entrega'?'Endereço de entrega':'Digite o endereço de destino';$('#packageField').style.display=mode==='Entrega'?'block':'none';$('#ask').textContent=mode==='Entrega'?'Solicitar entrega':'Solicitar RMobil';$('#connectionHint').textContent=mode==='Entrega'?'Informe coleta e destino para solicitar uma entrega.':mode==='Moto'?'Corrida de moto selecionada. Informe origem e destino.':'Corrida de carro selecionada. Informe origem e destino.'})});
 
 async function createTrip(){
  const from=$('#from').value.trim(),to=$('#to').value.trim();
  if(!from||!to){toast('Preencha origem e destino.');return}
  if(!fromPlace||!toPlace){toast('Escolha os endereços na lista de sugestões para calcular a rota.');return}
  const {data:{user},error:authError}=await sb.auth.getUser();
- if(authError||!user){toast('Entre ou crie sua conta antes de solicitar.');screen('account');return}
+ if(authError||!user){toast('Entre ou crie sua conta antes de solicitar.');showScreen('account');return}
  const distance=window.lastRoute?.distance||null;
  const fare=window.lastRoute?Math.max(7,Math.round((7+window.lastRoute.distance/1000*2.2)*100)/100):7;
  if(mode==='Entrega'){
@@ -119,7 +119,7 @@ async function createTrip(){
    const {data:sent,error:dispatchError}=await sb.rpc('dispatch_delivery_job',{p_delivery_id:deliveryId});
    if(dispatchError)toast('Entrega salva; distribuição pendente: '+dispatchError.message);
    else toast(sent>0?'Entrega enviada para '+sent+' entregador(es).':'Entrega registrada. Aguardando entregador aprovado disponível.');
-   screen('history');return;
+   showScreen('history');return;
  }
  const payload={customer_id:user.id,ride_type:mode==='Moto'?'motorcycle':'car',state:'requested',pickup:{label:fromPlace.label,latitude:fromPlace.lat,longitude:fromPlace.lon},dropoff:{label:toPlace.label,latitude:toPlace.lat,longitude:toPlace.lon},distance_meters:distance,duration_seconds:window.lastRoute?.duration||null,estimated_fare:fare,payment_method:$('#pay').value==='Dinheiro'?'cash':$('#pay').value==='Pix'?'pix':'card',payment_state:'pending'};
  const {data,error}=await sb.from('ride_trips').insert(payload).select().single();
@@ -128,7 +128,7 @@ async function createTrip(){
  if(dispatchError)toast('Pedido salvo, mas a distribuição falhou: '+dispatchError.message);
  else if(sent>0)toast('Solicitação enviada. '+sent+' motorista(s) receberam a oferta.');
  else toast('Pedido registrado. Aguardando motorista aprovado disponível.');
- screen('history');
+ showScreen('history');
 }
 $('#ask').onclick=createTrip;
 
@@ -188,7 +188,7 @@ async function setPresence(on,position){
 $('#online').textContent='FICAR ONLINE';
 $('#online').onclick=async()=>{
  const {data:{user}}=await sb.auth.getUser();
- if(!user){toast('Entre na sua conta primeiro.');screen('account');return}
+ if(!user){toast('Entre na sua conta primeiro.');showScreen('account');return}
  if(online){await setPresence(false);return}
  if(!navigator.geolocation){toast('Localização indisponível.');return}
  navigator.geolocation.getCurrentPosition(async p=>{
@@ -224,7 +224,7 @@ window.acceptDeliveryOffer=async id=>{const {error}=await sb.rpc('accept_deliver
 setInterval(()=>{if(online&&$('#driver').classList.contains('active'))renderOffers();if($('#history').classList.contains('active'))render()},5000);
 
 
-$('#save').onclick=async()=>{const {data:{user}}=await sb.auth.getUser();if(!user){toast('Entre na sua conta primeiro.');screen('account');return}const vehicle=$('#vehicle').value==='Motocicleta'?'motorcycle':'car';if(!$('#driverName').value.trim()||!$('#phone').value.trim()||!$('#plate').value.trim()){toast('Informe nome, telefone e placa.');return}const profile=await sb.from('profiles').upsert({id:user.id,full_name:$('#driverName').value.trim(),phone:$('#phone').value.trim()});if(profile.error){toast('Perfil: '+profile.error.message);return}const row={user_id:user.id,vehicle_type:vehicle,plate_number:$('#plate').value.trim(),active:true,verification_state:'pending'};const {data:old}=await sb.from('driver_vehicle_profiles').select('id').eq('user_id',user.id).maybeSingle();const result=old?await sb.from('driver_vehicle_profiles').update(row).eq('id',old.id):await sb.from('driver_vehicle_profiles').insert(row);if(result.error){toast('Cadastro de motorista: '+result.error.message);return}const courier=await sb.rpc('register_courier',{p_vehicle_type:vehicle,p_plate_number:$('#plate').value.trim()});if(courier.error){toast('Motorista salvo; cadastro de entregador: '+courier.error.message);return}toast('Cadastro enviado para análise para corridas e entregas.');};
+$('#save').onclick=async()=>{const {data:{user}}=await sb.auth.getUser();if(!user){toast('Entre na sua conta primeiro.');showScreen('account');return}const vehicle=$('#vehicle').value==='Motocicleta'?'motorcycle':'car';if(!$('#driverName').value.trim()||!$('#phone').value.trim()||!$('#plate').value.trim()){toast('Informe nome, telefone e placa.');return}const profile=await sb.from('profiles').upsert({id:user.id,full_name:$('#driverName').value.trim(),phone:$('#phone').value.trim()});if(profile.error){toast('Perfil: '+profile.error.message);return}const row={user_id:user.id,vehicle_type:vehicle,plate_number:$('#plate').value.trim(),active:true,verification_state:'pending'};const {data:old}=await sb.from('driver_vehicle_profiles').select('id').eq('user_id',user.id).maybeSingle();const result=old?await sb.from('driver_vehicle_profiles').update(row).eq('id',old.id):await sb.from('driver_vehicle_profiles').insert(row);if(result.error){toast('Cadastro de motorista: '+result.error.message);return}const courier=await sb.rpc('register_courier',{p_vehicle_type:vehicle,p_plate_number:$('#plate').value.trim()});if(courier.error){toast('Motorista salvo; cadastro de entregador: '+courier.error.message);return}toast('Cadastro enviado para análise para corridas e entregas.');};
 
 const d=JSON.parse(localStorage.getItem('rmobilDriver')||'{}');$('#driverName').value=d.name||'';$('#vehicle').value=d.vehicle||'Carro';$('#plate').value=d.plate||'';$('#phone').value=d.phone||'';
 function updatePassengerPosition(position,center=false){
@@ -274,7 +274,7 @@ $('#signOut').onclick=async()=>{await sb.auth.signOut();$('#authStatus').textCon
 sb.auth.onAuthStateChange((_event,session)=>{$('#connectionHint').textContent=session?'Conectado à RMobil. Seus pedidos autenticados são gravados na plataforma.':'Entre na sua conta para enviar pedidos à plataforma.'});
 
 
-$('#reportSafety').onclick=async()=>{const {data:{user}}=await sb.auth.getUser();if(!user){toast('Entre na sua conta para registrar.');screen('account');return}const trip=$('#safetyTrip').value.trim();if(!trip){$('#safetyStatus').textContent='Informe o ID da viagem para vincular o relato.';return}const {data:tripRow,error:tripErr}=await sb.from('ride_trips').select('id').eq('id',trip).maybeSingle();if(tripErr||!tripRow){$('#safetyStatus').textContent='Viagem não encontrada ou sem acesso à sua conta.';return}const {error}=await sb.from('safety_incidents').insert({trip_id:trip,reporter_id:user.id,category:$('#safetyCategory').value,description:$('#safetyDescription').value.trim()});$('#safetyStatus').textContent=error?'Não foi possível registrar: '+error.message:'Ocorrência registrada com acesso restrito.';};
+$('#reportSafety').onclick=async()=>{const {data:{user}}=await sb.auth.getUser();if(!user){toast('Entre na sua conta para registrar.');showScreen('account');return}const trip=$('#safetyTrip').value.trim();if(!trip){$('#safetyStatus').textContent='Informe o ID da viagem para vincular o relato.';return}const {data:tripRow,error:tripErr}=await sb.from('ride_trips').select('id').eq('id',trip).maybeSingle();if(tripErr||!tripRow){$('#safetyStatus').textContent='Viagem não encontrada ou sem acesso à sua conta.';return}const {error}=await sb.from('safety_incidents').insert({trip_id:trip,reporter_id:user.id,category:$('#safetyCategory').value,description:$('#safetyDescription').value.trim()});$('#safetyStatus').textContent=error?'Não foi possível registrar: '+error.message:'Ocorrência registrada com acesso restrito.';};
 
 $('#shareSafetyLocation').onclick=async()=>{
  const button=$('#shareSafetyLocation');button.disabled=true;button.textContent='Obtendo GPS...';
@@ -296,7 +296,7 @@ $('#shareSafetyLocation').onclick=async()=>{
 
 async function loadContacts(){const {data:{user}}=await sb.auth.getUser();if(!user)return;const {data,error}=await sb.from('safety_contacts').select('id,contact_name,phone').eq('user_id',user.id).order('created_at');$('#contactList').innerHTML=error?'Não foi possível carregar contatos.':(data||[]).map(x=>'<div class="trip"><b>'+esc(x.contact_name)+'</b><p class="muted">'+esc(x.phone)+'</p><button class="secondary" onclick="deleteSafetyContact(\''+x.id+'\')">Excluir</button></div>').join('')||'Nenhum contato salvo.'}
 window.deleteSafetyContact=async id=>{const {error}=await sb.from('safety_contacts').delete().eq('id',id);if(error)toast('Não foi possível excluir.');else loadContacts()};
-$('#saveContact').onclick=async()=>{const {data:{user}}=await sb.auth.getUser();if(!user){toast('Entre na sua conta primeiro.');screen('account');return}const name=$('#contactName').value.trim(),phone=$('#contactPhone').value.trim();if(!name||!phone){toast('Informe nome e telefone.');return}const {error}=await sb.from('safety_contacts').insert({user_id:user.id,contact_name:name,phone});if(error){toast('Erro ao salvar contato: '+error.message);return}$('#contactName').value='';$('#contactPhone').value='';loadContacts();toast('Contato protegido salvo.')};
+$('#saveContact').onclick=async()=>{const {data:{user}}=await sb.auth.getUser();if(!user){toast('Entre na sua conta primeiro.');showScreen('account');return}const name=$('#contactName').value.trim(),phone=$('#contactPhone').value.trim();if(!name||!phone){toast('Informe nome e telefone.');return}const {error}=await sb.from('safety_contacts').insert({user_id:user.id,contact_name:name,phone});if(error){toast('Erro ao salvar contato: '+error.message);return}$('#contactName').value='';$('#contactPhone').value='';loadContacts();toast('Contato protegido salvo.')};
 $('#startRecord').onclick=async()=>{try{mediaStream=await navigator.mediaDevices.getUserMedia({audio:true,video:true});recordChunks=[];mediaRecorder=new MediaRecorder(mediaStream);mediaRecorder.ondataavailable=e=>{if(e.data.size)recordChunks.push(e.data)};mediaRecorder.onstop=()=>{const blob=new Blob(recordChunks,{type:mediaRecorder.mimeType||'video/webm'});const video=$('#evidencePreview');video.src=URL.createObjectURL(blob);video.style.display='block';$('#recordStatus').textContent='Registro concluído e disponível apenas nesta sessão. Salve somente se houver necessidade e proteja o arquivo.';mediaStream.getTracks().forEach(t=>t.stop())};mediaRecorder.start();$('#recordStatus').textContent='Registro ativo. Avise as pessoas envolvidas. Toque em Parar para encerrar.';$('#startRecord').disabled=true;$('#stopRecord').disabled=false}catch(e){$('#recordStatus').textContent='Não foi possível acessar câmera/microfone: '+e.message}};
 $('#stopRecord').onclick=()=>{if(mediaRecorder&&mediaRecorder.state!=='inactive')mediaRecorder.stop();$('#startRecord').disabled=false;$('#stopRecord').disabled=true};
 sb.auth.onAuthStateChange((_event,session)=>{if(session)loadContacts()});
