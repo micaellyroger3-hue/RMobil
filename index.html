@@ -149,7 +149,7 @@ async function render(){
  await trackCurrentTrip();
 }
 let trackingMap=null,trackingDriverMarker=null,trackingDestMarker=null,trackingRouteLayer=null,trackingRouteGlow=null,trackingTimer=null;
-function initTrackingMap(){const el=$('#trackingMap');if(!el||!window.L)return;if(!trackingMap){trackingMap=L.map(el,{zoomControl:false}).setView([-21.7642,-43.3503],13);L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:20,subdomains:'abcd',attribution:'© OpenStreetMap contributors © CARTO'}).addTo(trackingMap);L.control.zoom({position:'bottomright'}).addTo(trackingMap)}setTimeout(()=>trackingMap.invalidateSize(),150)}
+function initTrackingMap(){const el=$('#trackingMap');if(!el||!window.L)return;if(!trackingMap){trackingMap=L.map(el,{zoomControl:false}).setView([-21.7642,-43.3503],13);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,subdomains:'abc',attribution:'© OpenStreetMap contributors'}).addTo(trackingMap);L.control.zoom({position:'bottomright'}).addTo(trackingMap)}setTimeout(()=>trackingMap.invalidateSize(),150)}
 async function trackCurrentTrip(){
  const box=$('#trackingBox');if(!box)return;
  const [{data:rides},{data:deliveries}]=await Promise.all([sb.rpc('get_my_ride_trips'),sb.rpc('get_my_deliveries')]);
@@ -366,7 +366,7 @@ function initMainMap(){
  const el=$('#map');if(!el||!window.L)return;
  if(!map){
   map=L.map(el,{zoomControl:false,preferCanvas:true,scrollWheelZoom:false}).setView([-21.7642,-43.3503],14);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:20,subdomains:'abcd',attribution:'© OpenStreetMap contributors © CARTO'}).addTo(map);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,subdomains:'abc',attribution:'© OpenStreetMap contributors'}).addTo(map);
   L.control.zoom({position:'bottomright'}).addTo(map);
   marker=L.circleMarker([-21.7642,-43.3503],{radius:8,color:'#fff',weight:3,fillColor:'#ff641c',fillOpacity:1}).addTo(map).bindPopup('<b>RMobil</b><br>Centro de Juiz de Fora');
  }
