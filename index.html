@@ -287,7 +287,64 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installProm
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}));
 
 const geocodeCache=new Map();
-async function suggest(inputId,boxId,setter){const input=$(inputId),box=$(boxId);let timer;input.addEventListener('input',()=>{clearTimeout(timer);setter(null);const q=input.value.trim();if(q.length<3){box.innerHTML='';return}timer=setTimeout(async()=>{try{const u='https://photon.komoot.io/api/?limit=5&lang=pt&q='+encodeURIComponent(q+', Juiz de Fora, MG');const r=await fetch(u,{headers:{'Accept-Language':'pt-BR'}});const data=await r.json();const items=(data.features||[]).map(x=>({label:[x.properties.name,x.properties.street,x.properties.housenumber,x.properties.district,x.properties.city,x.properties.state].filter(Boolean).join(', '),lat:x.geometry.coordinates[1],lon:x.geometry.coordinates[0]}));box.innerHTML=items.map((x,i)=>'<button type="button" class="suggestion" data-i="'+i+'">'+esc(x.label)+'</button>').join('');box.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{const x=items[i];input.value=x.label;setter({label:x.label,lat:+x.lat,lon:+x.lon});box.innerHTML='';if(fromPlace&&toPlace)drawRoute()});}catch(e){box.innerHTML='<div class="muted">Não foi possível buscar endereços agora.</div>'}},450)});
+async function searchAddresses(query,signal){
+ const url='https://photon.komoot.io/api/?limit=6&lang=pt&q='+encodeURIComponent(query+', Juiz de Fora, MG');
+ let lastError;
+ for(let attempt=0;attempt<2;attempt++){
+  try{
+   const response=await fetch(url,{signal,headers:{'Accept':'application/json','Accept-Language':'pt-BR'}});
+   if(!response.ok)throw new Error('HTTP '+response.status);
+   const data=await response.json();
+   if(!data||!Array.isArray(data.features))throw new Error('Resposta de endereços inválida');
+   return data.features.map(feature=>{
+    const p=feature.properties||{},coords=feature.geometry&&feature.geometry.coordinates;
+    if(!Array.isArray(coords)||coords.length<2||!Number.isFinite(Number(coords[0]))||!Number.isFinite(Number(coords[1])))return null;
+    const label=[p.name,p.street,p.housenumber,p.district||p.suburb,p.city||p.town||p.village,p.state].filter(Boolean).join(', ');
+    return label?{label,lat:Number(coords[1]),lon:Number(coords[0])}:null;
+   }).filter(Boolean);
+  }catch(error){
+   if(signal.aborted)throw error;
+   lastError=error;
+   if(attempt===0)await new Promise(resolve=>setTimeout(resolve,650));
+  }
+ }
+ throw lastError||new Error('Busca indisponível');
+}
+async function suggest(inputId,boxId,setter){
+ const input=$(inputId),box=$(boxId);let timer=null,controller=null,requestId=0;
+ input.addEventListener('input',()=>{
+  clearTimeout(timer);
+  requestId++;
+  const currentRequest=requestId;
+  if(controller){controller.abort();controller=null}
+  setter(null);
+  const q=input.value.trim();
+  if(q.length<3){box.innerHTML='';return}
+  box.innerHTML='<div class="muted">Buscando endereços...</div>';
+  timer=setTimeout(async()=>{
+   const cacheKey=q.toLocaleLowerCase('pt-BR');
+   try{
+    let items=geocodeCache.get(cacheKey);
+    if(!items){
+     controller=new AbortController();
+     const timeout=setTimeout(()=>controller&&controller.abort(),10000);
+     try{items=await searchAddresses(q,controller.signal);geocodeCache.set(cacheKey,items)}
+     finally{clearTimeout(timeout)}
+    }
+    if(currentRequest!==requestId||input.value.trim()!==q)return;
+    if(!items.length){box.innerHTML='<div class="muted">Nenhum endereço encontrado. Tente informar rua e bairro.</div>';return}
+    box.innerHTML=items.map((item,index)=>'<button type="button" class="suggestion" data-i="'+index+'">'+esc(item.label)+'</button>').join('');
+    box.querySelectorAll('button').forEach((button,index)=>button.onclick=()=>{
+     const item=items[index];input.value=item.label;setter({label:item.label,lat:item.lat,lon:item.lon});box.innerHTML='';
+     if(fromPlace&&toPlace)drawRoute();
+    });
+   }catch(error){
+    if(error&&error.name==='AbortError'&&currentRequest!==requestId)return;
+    if(currentRequest!==requestId)return;
+    box.innerHTML='<div class="muted">Busca temporariamente indisponível. Confira a internet e tente novamente.</div>';
+   }finally{if(currentRequest===requestId)controller=null}
+  },550);
+ });
 }
 let pickupMapMarker=null,dropoffMapMarker=null;
 function syncMapPins(){
