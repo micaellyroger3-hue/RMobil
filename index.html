@@ -302,28 +302,49 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installProm
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}));
 
 const geocodeCache=new Map();
-async function searchAddresses(query,signal){
- const url='https://photon.komoot.io/api/?limit=6&lang=pt&q='+encodeURIComponent(query+', Juiz de Fora, MG');
- let lastError;
- for(let attempt=0;attempt<2;attempt++){
-  try{
-   const response=await fetch(url,{signal,headers:{'Accept':'application/json','Accept-Language':'pt-BR'}});
-   if(!response.ok)throw new Error('HTTP '+response.status);
-   const data=await response.json();
-   if(!data||!Array.isArray(data.features))throw new Error('Resposta de endereços inválida');
-   return data.features.map(feature=>{
-    const p=feature.properties||{},coords=feature.geometry&&feature.geometry.coordinates;
-    if(!Array.isArray(coords)||coords.length<2||!Number.isFinite(Number(coords[0]))||!Number.isFinite(Number(coords[1])))return null;
-    const label=[p.name,p.street,p.housenumber,p.district||p.suburb,p.city||p.town||p.village,p.state].filter(Boolean).join(', ');
-    return label?{label,lat:Number(coords[1]),lon:Number(coords[0])}:null;
-   }).filter(Boolean);
-  }catch(error){
-   if(signal.aborted)throw error;
-   lastError=error;
-   if(attempt===0)await new Promise(resolve=>setTimeout(resolve,650));
-  }
+async function fetchWithTimeout(url,parentSignal,headers={}){
+ const controller=new AbortController();
+ const abortFromParent=()=>controller.abort();
+ if(parentSignal){if(parentSignal.aborted)controller.abort();else parentSignal.addEventListener('abort',abortFromParent,{once:true})}
+ const timeout=setTimeout(()=>controller.abort(),12000);
+ try{
+  const response=await fetch(url,{signal:controller.signal,headers});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  return await response.json();
+ }finally{
+  clearTimeout(timeout);
+  if(parentSignal)parentSignal.removeEventListener('abort',abortFromParent);
  }
- throw lastError||new Error('Busca indisponível');
+}
+async function searchAddresses(query,signal){
+ const q=query+', Juiz de Fora, Minas Gerais, Brasil';
+ let photonError=null;
+ try{
+  const url='https://photon.komoot.io/api/?limit=6&lang=pt&q='+encodeURIComponent(q);
+  const data=await fetchWithTimeout(url,signal,{'Accept':'application/json'});
+  if(!data||!Array.isArray(data.features))throw new Error('Resposta Photon inválida');
+  const items=data.features.map(feature=>{
+   const p=feature.properties||{},coords=feature.geometry&&feature.geometry.coordinates;
+   if(!Array.isArray(coords)||coords.length<2||!Number.isFinite(Number(coords[0]))||!Number.isFinite(Number(coords[1])))return null;
+   const label=[p.name,p.street,p.housenumber,p.district||p.suburb,p.city||p.town||p.village,p.state].filter(Boolean).join(', ');
+   return label?{label,lat:Number(coords[1]),lon:Number(coords[0])}:null;
+  }).filter(Boolean);
+  if(items.length)return items;
+ }catch(error){if(signal.aborted)throw error;photonError=error}
+ // Serviço alternativo: Nominatim/OSM, usado apenas se Photon falhar ou não encontrar resultados.
+ try{
+  const url='https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&countrycodes=br&q='+encodeURIComponent(q);
+  const data=await fetchWithTimeout(url,signal,{'Accept':'application/json','Accept-Language':'pt-BR'});
+  if(!Array.isArray(data))throw new Error('Resposta alternativa inválida');
+  return data.map(item=>{
+   const a=item.address||{},label=item.display_name||[a.road,a.house_number,a.suburb||a.neighbourhood,a.city||a.town||a.village,a.state].filter(Boolean).join(', ');
+   const lat=Number(item.lat),lon=Number(item.lon);
+   return label&&Number.isFinite(lat)&&Number.isFinite(lon)?{label,lat,lon}:null;
+  }).filter(Boolean);
+ }catch(error){
+  if(signal.aborted)throw error;
+  throw new Error('Photon e busca alternativa indisponíveis: '+(error.message||photonError?.message||'falha de rede'));
+ }
 }
 async function suggest(inputId,boxId,setter){
  const input=$(inputId),box=$(boxId);let timer=null,controller=null,requestId=0;
