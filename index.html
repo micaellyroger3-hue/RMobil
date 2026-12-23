@@ -13,14 +13,41 @@ label{display:block;font-size:11px;color:var(--muted);font-weight:700;margin:13p
 
 /* RMobil Shopping */
 .shop-hero{background:linear-gradient(135deg,#302216,#1d2025 72%);border:1px solid #8a4a1e;border-radius:19px;padding:18px;margin-bottom:14px}.shop-hero h2{font-size:22px;margin:7px 0}.shop-hero p{font-size:12px;line-height:1.5;color:var(--muted);margin:0}.shop-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.shop-partner{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:14px;min-width:0}.shop-logo{height:38px;width:38px;border-radius:12px;display:grid;place-items:center;background:#37312a;font-size:21px;margin-bottom:10px}.shop-partner h3{font-size:14px;margin:0 0 5px}.shop-partner p{font-size:11px;color:var(--muted);line-height:1.4;min-height:45px;margin:0 0 10px}.shop-partner .secondary,.shop-partner .primary{font-size:11px;padding:11px 8px;margin-top:7px}.shop-partner input{font-size:10px;padding:10px;margin-top:8px}.shop-cats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.shop-cat{background:#292d34;border:1px solid var(--line);border-radius:14px;padding:13px;text-align:left;color:var(--ink);font-weight:750;font-size:12px}.shop-cat span{display:block;font-size:21px;margin-bottom:6px}.shop-note{border-left:3px solid var(--accent);padding:9px 11px;background:#28251f;border-radius:0 10px 10px 0;color:#d4c6b3;font-size:11px;line-height:1.5}.shop-metric{background:#292d34;border:1px solid var(--line);border-radius:13px;padding:12px}.shop-metric b{font-size:19px;color:var(--accent);display:block}.shop-metric span{font-size:10px;color:var(--muted)}
+
+/* RMobil visual refresh — referência aprovada */
+:root{--bg:#101112;--panel:#1b1d20;--panel2:#25272b;--ink:#f7f7f5;--muted:#a0a2a6;--line:#34363a;--accent:#ff641c;--accent2:#f04b08;--green:#62c99a}
+body{background:#101112}
+.app{background:#101112}
+header{background:#101112;border-bottom:0;padding:19px 19px 13px}
+.brand{font-size:27px;letter-spacing:-1.3px}.brand span{color:#ff641c}
+.city{background:#242629;color:#c3c4c6}
+h1{font-size:27px;letter-spacing:-1px;margin:18px 0 6px}
+header p{font-size:13px}
+.card{background:#1b1d20;border:1px solid #2d3034;border-radius:20px;box-shadow:0 10px 28px #0005}
+.modes{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.mode{background:#242629;border-color:#303338;border-radius:15px;padding:14px 5px;color:#f4f4f2}
+.mode .ico{font-size:25px}.mode.sel{background:#38251d;border:1px solid #ff641c;color:#ffb18b}
+input,select{background:#151719;border-color:#35383c;border-radius:13px}
+.primary{background:linear-gradient(110deg,#ff6a1f,#f04b08);color:#fff;border-radius:13px;box-shadow:0 7px 22px #ff5b1c35}
+.secondary{background:#292c30;border-color:#3b3e42;border-radius:12px}
+.bottom{background:#111214f5;border-top:1px solid #292b2e}
+.nav.active{color:#ff641c}
+.shop-hero{background:linear-gradient(135deg,#382117,#1b1d20 72%);border-color:#7e3a1b}
+.shop-partner{background:#1b1d20;border-color:#303338}
+.shop-cat{background:#25272b}
+.shop-note{border-left-color:#ff641c}
+.rm-promo{display:flex;align-items:center;gap:13px;padding:16px 17px;margin:13px 0 17px;border-radius:17px;background:linear-gradient(110deg,#ff6b22,#f04d0b);color:white;box-shadow:0 9px 24px #ff5b1c35}
+.rm-promo .promo-icon{font-size:30px;flex:0 0 auto}.rm-promo b{display:block;font-size:14px;margin-bottom:4px}.rm-promo span{font-size:11px;line-height:1.4;opacity:.92}
+.map{background:#25272b;border:1px solid #303338}
+@media(max-width:370px){h1{font-size:24px}.mode{font-size:11px;padding:11px 3px}}
 </style></head><body><div class="app">
-<header><div class="top"><div class="brand">R<span>M</span>obil</div><div class="city">📍 JUIZ DE FORA, MG</div></div><h1>Seu caminho.<br>Do seu jeito.</h1><p>Corridas, moto e entregas na cidade.</p></header>
+<header><div class="top"><div class="brand">R<span>M</span>obil</div><div class="city">📍 JUIZ DE FORA, MG</div></div><h1>Pronto para<br>ir mais longe?</h1><p>Corridas e entregas com o jeito RMobil.</p></header>
 <main>
-<section id="home" class="screen active"><div class="card"><div class="eyebrow">VAMOS LÁ</div><h2 style="font-size:19px;margin-top:5px">Para onde vamos?</h2>
+<section id="home" class="screen active"><div class="card"><div class="eyebrow">OLÁ! BEM-VINDO AO RMOBIL</div><h2 style="font-size:19px;margin-top:5px">Para onde vamos?</h2>
 <div class="modes"><button class="mode sel" data-m="Corrida"><span class="ico">🚗</span>Corrida</button><button class="mode" data-m="Moto"><span class="ico">🏍️</span>Moto</button><button class="mode" data-m="Entrega"><span class="ico">📦</span>Entrega</button></div>
 <label>De onde vamos sair?</label><div class="fieldicon origin"><input id="from" autocomplete="off" placeholder="Comece a digitar o endereço"><div id="fromSuggestions" class="suggestions"></div></div><label>Para onde?</label><div class="fieldicon dest"><input id="to" autocomplete="off" placeholder="Rua, número, bairro..."><div id="toSuggestions" class="suggestions"></div></div>
 <div id="packageField" style="display:none"><label>O que será transportado?</label><input id="packageDescription" maxlength="160" placeholder="Ex.: documento, compra, pacote pequeno"></div><div class="row2"><div><label>Pagamento</label><select id="pay"><option>Dinheiro</option><option>Pix</option><option>Cartão de crédito na maquininha</option><option>Cartão de débito na maquininha</option></select></div><div><label>Quando?</label><select id="when"><option>Agora</option><option>Agendar depois</option></select></div></div>
-<button class="primary" id="ask">Solicitar RMobil</button><p class="hint" id="connectionHint">Entre na sua conta para salvar a solicitação na plataforma e acompanhar em outros aparelhos.</p></div>
+<button class="primary" id="ask">Solicitar RMobil</button><div class="rm-promo"><div class="promo-icon">％</div><div><b>Viaje com praticidade</b><span>Peça sua corrida ou entrega em poucos toques. Acompanhe tudo pelo RMobil.</span></div></div><p class="hint" id="connectionHint">Entre na sua conta para salvar a solicitação na plataforma e acompanhar em outros aparelhos.</p></div>
 <div class="card"><div class="triptop"><h2>Mapa da cidade</h2><span class="eyebrow">JUIZ DE FORA</span></div><div id="map" class="map"></div><div class="row2" style="margin-top:10px"><button class="secondary" id="locate">◎ Minha localização</button><button class="secondary" id="waze">↗ Abrir no Waze</button></div><div id="routeInfo" class="mapnote">Digite origem e destino para ver a rota.</div><p class="mapnote">Mapa de ruas com GPS do aparelho, busca de endereços e rota estimada. O ponto azul acompanha sua posição enquanto a localização estiver ativa. O trânsito ao vivo ainda não está conectado.</p></div></section>
 <section id="history" class="screen"><div class="card"><div class="eyebrow">SEU HISTÓRICO</div><h2 style="font-size:20px;margin-top:5px">Minhas solicitações</h2><div id="list" class="empty">Nenhuma solicitação ainda.</div><div id="trackingBox" style="display:none;margin-top:14px"><h2>🚘 Acompanhe sua viagem</h2><div id="trackingStatus" class="muted">Aguardando atualização do motorista...</div><div id="trackingMap" class="map" style="height:220px;margin-top:9px"></div><p class="mapnote">A posição é atualizada enquanto o motorista compartilha a localização e mantém o aplicativo ativo.</p></div></div></section>
 <section id="driver" class="screen"><div class="card"><div class="eyebrow">PARCEIRO RMOBIL</div><h2 style="font-size:20px;margin-top:5px">Área do motorista</h2><div class="triptop"><span class="muted">Disponibilidade</span><button id="online" class="switch">FICAR OFFLINE</button></div><p id="driverStatus" class="muted">Você está offline.</p></div>
