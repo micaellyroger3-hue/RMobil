@@ -198,7 +198,7 @@ async function render(){
  await trackCurrentTrip();
 }
 let trackingMap=null,trackingDriverMarker=null,trackingDestMarker=null,trackingRouteLayer=null,trackingRouteGlow=null,trackingTimer=null;
-function initTrackingMap(){const el=$('#trackingMap');if(!el||!window.L)return;if(!trackingMap){trackingMap=L.map(el,{zoomControl:false}).setView([-21.7642,-43.3503],13);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,subdomains:'abc',attribution:'© OpenStreetMap contributors'}).addTo(trackingMap);L.control.zoom({position:'bottomright'}).addTo(trackingMap)}setTimeout(()=>trackingMap.invalidateSize(),150)}
+function initTrackingMap(){const el=$('#trackingMap');if(!el||!window.L)return;if(!trackingMap){trackingMap=L.map(el,{zoomControl:false,zoomAnimation:false,fadeAnimation:false}).setView([-21.7642,-43.3503],13);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,maxNativeZoom:19,detectRetina:true,updateWhenIdle:true,updateWhenZooming:false,keepBuffer:3,subdomains:'abc',attribution:'© OpenStreetMap contributors'}).addTo(trackingMap);L.control.zoom({position:'bottomright'}).addTo(trackingMap)}setTimeout(()=>trackingMap.invalidateSize(),150)}
 async function trackCurrentTrip(){
  const box=$('#trackingBox');if(!box)return;
  const [{data:rides},{data:deliveries}]=await Promise.all([sb.rpc('get_my_ride_trips'),sb.rpc('get_my_deliveries')]);
@@ -471,9 +471,9 @@ async function startRMobilRealtime(session){
 function initMainMap(){
  const el=$('#map');if(!el||!window.L)return;
  if(!map){
-  map=L.map(el,{zoomControl:false,preferCanvas:true,scrollWheelZoom:false}).setView([-21.7642,-43.3503],14);
+  map=L.map(el,{zoomControl:false,preferCanvas:true,scrollWheelZoom:false,zoomAnimation:false,fadeAnimation:false}).setView([-21.7642,-43.3503],14);
   L.control.zoom({position:'bottomright'}).addTo(map);
-  const tiles=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,subdomains:'abc',attribution:'© OpenStreetMap contributors',crossOrigin:true});
+  const tiles=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,maxNativeZoom:19,detectRetina:true,updateWhenIdle:true,updateWhenZooming:false,keepBuffer:3,subdomains:'abc',attribution:'© OpenStreetMap contributors',crossOrigin:true});
   tiles.on('tileerror',()=>{const status=$('#mapStatus');if(status)status.textContent='Falha ao carregar os mapas. Verifique a conexão e tente atualizar a tela.';});
   tiles.addTo(map);
  }
