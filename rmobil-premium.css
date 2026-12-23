@@ -1,0 +1,48 @@
+/* RMobil Premium UI — refinamento visual inspirado em padrões de mobilidade, identidade própria */
+:root{--rm-orange:#ff641c;--rm-ink:#191b1f;--rm-muted:#737982;--rm-border:#e7e9ed;--rm-paper:#fff}
+html{font-family:Inter,"SF Pro Display",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.rm-header{padding-top:calc(12px + env(safe-area-inset-top));}
+.rm-header .brand{font-size:27px;font-weight:850;letter-spacing:-1.25px}
+.rm-header .city{font-size:10px;letter-spacing:.35px;font-weight:750;padding:8px 11px;background:#17191edb;border:1px solid #ffffff20}
+.rm-header p{font-size:11px;letter-spacing:.15px}
+#home .rm-booking-card{background:var(--rm-paper)!important;color:var(--rm-ink)!important;border:0!important;border-radius:26px 26px 20px 20px!important;box-shadow:0 18px 48px #0005!important;padding:13px 17px 18px!important}
+#home .rm-booking-card:before{width:42px;height:4px;background:#d6d9de;margin:-3px auto 15px;opacity:1}
+.rm-booking-title{font-size:25px!important;line-height:1.12!important;letter-spacing:-1.05px!important;font-weight:820!important;color:var(--rm-ink)!important;margin:5px 0 15px!important}
+.rm-booking-card .eyebrow{font-size:9px;letter-spacing:1.15px;color:var(--rm-orange)!important;font-weight:850}
+.rm-booking-card .modes{gap:9px;margin-bottom:16px}
+.rm-booking-card .mode{min-height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px 5px!important;background:#f5f6f8!important;border:1px solid #e8eaee!important;border-radius:16px!important;color:#34383e!important;font-size:12px!important;font-weight:760!important;letter-spacing:.05px}
+.rm-booking-card .mode .ico{display:grid;place-items:center;width:48px;height:36px;margin:0;color:#535a63}
+.rm-booking-card .mode .ico svg{width:48px;height:34px;display:block}
+.rm-booking-card .mode.sel{background:#fff1e9!important;border:1.5px solid var(--rm-orange)!important;color:#d84a0b!important;box-shadow:inset 0 0 0 1px #ff641c12}
+.rm-booking-card .mode.sel .ico{color:var(--rm-orange)}
+.rm-booking-card label{font-size:10px!important;font-weight:780!important;letter-spacing:.2px;color:#60666f!important;margin:12px 0 6px!important}
+.rm-booking-card input,.rm-booking-card select{height:49px!important;padding:0 14px 0 40px!important;background:#f5f6f8!important;border:1px solid #e7e9ed!important;border-radius:13px!important;color:#202329!important;font-size:13px!important;font-weight:550}
+.rm-booking-card input::placeholder{color:#969ca5!important;font-weight:450}
+.rm-booking-card .fieldicon:before{top:14px;left:15px;font-size:14px}
+.rm-booking-card .fieldicon.origin:before{content:"●";font-size:11px;top:17px}
+.rm-booking-card .fieldicon.dest:before{content:"◆";font-size:12px;top:16px}
+.rm-booking-card .row2{gap:9px}
+.rm-booking-card .row2 select{padding-left:13px!important;font-size:11px!important}
+.rm-booking-card .primary{height:52px;padding:0 18px!important;margin-top:16px!important;border:0!important;border-radius:15px!important;background:linear-gradient(110deg,#ff6a27,#f04b08)!important;color:#fff!important;font-size:14px!important;font-weight:820!important;letter-spacing:.1px;box-shadow:0 8px 20px #f45b1c35!important}
+.rm-booking-card .hint{font-size:10px;color:#777e87!important}
+.rm-booking-card .rm-promo{border-radius:15px!important;box-shadow:none!important}
+.rm-booking-card .suggestion{padding:12px 13px!important;font-size:12px!important;color:#262a30!important;background:#fff!important;border-bottom:1px solid #eceef1!important}
+#home .rm-map-card{border-radius:0 0 26px 26px}
+#map{filter:saturate(1.04) contrast(1.02)}
+.rm-map-bottom span{font-size:9px;letter-spacing:.1px}
+.rm-locate{width:44px;height:44px;border-radius:15px!important;background:#fff!important;color:#202329!important;border:1px solid #e7e9ed!important;box-shadow:0 4px 16px #0002!important}
+.bottom{padding-top:8px;background:#111214f7;border-top:1px solid #2b2e33}
+.nav{font-size:9px;letter-spacing:.1px}
+.nav strong{font-size:18px}
+button,input,select{ -webkit-tap-highlight-color:transparent}
+button{transition:transform .14s ease,filter .14s ease}
+button:active{transform:scale(.985)}
+@media(max-width:390px){
+ #home .rm-booking-card{margin-top:-62px!important;padding:12px 14px 15px!important}
+ .rm-booking-title{font-size:23px!important}
+ .rm-booking-card .mode{min-height:76px}
+ .rm-booking-card .mode .ico,.rm-booking-card .mode .ico svg{width:43px}
+}
+@media(min-width:560px){
+ #home .rm-booking-card{max-width:490px;margin-left:auto!important;margin-right:auto!important}
+}
