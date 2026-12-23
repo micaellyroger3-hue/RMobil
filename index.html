@@ -400,7 +400,6 @@ function initMainMap(){
  const el=$('#map');if(!el||!window.L)return;
  if(!map){
   map=L.map(el,{zoomControl:false,preferCanvas:true,scrollWheelZoom:false}).setView([-21.7642,-43.3503],14);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,subdomains:'abc',attribution:'© OpenStreetMap contributors'}).addTo(map);
   L.control.zoom({position:'bottomright'}).addTo(map);
   const tiles=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,subdomains:'abc',attribution:'© OpenStreetMap contributors',crossOrigin:true});
   tiles.on('tileerror',()=>{const status=$('#mapStatus');if(status)status.textContent='Falha ao carregar os mapas. Verifique a conexão e tente atualizar a tela.';});
