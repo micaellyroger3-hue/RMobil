@@ -31,3 +31,11 @@ Aplicativo web/PWA de mobilidade, corridas e entregas em Juiz de Fora (MG).
 Testar com contas separadas de passageiro e profissional em aparelhos distintos: criar conta, cadastrar veículo, aprovar manualmente o perfil, ficar online, solicitar corrida/entrega, aceitar oferta, acompanhar localização, concluir/cancelar e validar isolamento RLS. Não operar comercialmente antes de validar suporte, termos, LGPD, seguro, pagamentos e procedimentos de segurança.
 
 **Status:** mapa real e fluxos iniciais de corrida/entrega conectados; aguardando testes reais com dois aparelhos e homologação de operação.
+
+
+## RMobil Shopping (nova área)
+- Nova aba Shopping com tema grafite/laranja, responsiva para celular.
+- Atalhos para TikTok Shop, Shopee e Mercado Livre e links oficiais de cadastro nos programas de afiliados.
+- Permite salvar links próprios de afiliado neste aparelho; os links são validados por domínio HTTPS da plataforma.
+- Categorias de busca e contador local de cliques. O contador não representa vendas ou comissões.
+- **Importante:** para gerar comissão, é necessário ter conta aprovada e usar links de afiliado emitidos pela própria plataforma. Relatórios de venda/comissão permanecem nos painéis oficiais; ainda não existe API de conciliação de comissões integrada ao RMobil.
