@@ -106,6 +106,34 @@ input,select{background:#151719;border-color:#35383c;border-radius:13px}
 .rm-booking-card .secondary{background:#292c30!important;border-color:#484c52!important;color:#f5f5f3!important}
 .rm-booking-card .primary{background:linear-gradient(110deg,#ff6a1f,#f04b08)!important;color:#fff!important;border:1px solid #ff8b50!important;box-shadow:0 8px 24px #ff5b1c40!important}
 
+
+/* RMobil — mapa imersivo e painel inferior */
+.app{position:relative;overflow:hidden}
+.rm-header{position:absolute;z-index:470;top:0;left:0;right:0;padding:calc(14px + env(safe-area-inset-top)) 18px 54px;background:linear-gradient(180deg,#101112f5 0%,#101112c9 58%,transparent 100%);pointer-events:none}
+.rm-header .top,.rm-header .top *{pointer-events:auto}
+main{padding:0 12px}
+#home{padding-top:0}
+#home .rm-map-card{margin:0 -12px;border:0;border-radius:0 0 26px 26px;box-shadow:none;overflow:hidden}
+#map{height:clamp(390px,58vh,590px);min-height:390px}
+.rm-map-top{top:calc(76px + env(safe-area-inset-top))}
+.rm-map-bottom{bottom:13px}
+#home .rm-booking-card{margin:-76px 4px 18px;padding:18px 16px 17px;border-radius:25px;background:linear-gradient(160deg,#202226 0%,#17191c 100%)!important;border:1px solid #414044!important;box-shadow:0 18px 42px #0009!important}
+#home .rm-booking-card:before{content:"";display:block;width:38px;height:4px;border-radius:8px;background:#666a70;margin:-7px auto 15px;opacity:.75}
+.rm-booking-title{font-size:24px!important}
+.rm-map-card #map{position:relative}
+.rm-map-card .leaflet-overlay-pane path{filter:drop-shadow(0 2px 4px #0009)}
+.rm-map-card .leaflet-marker-icon{filter:drop-shadow(0 3px 5px #000b)}
+@media(min-width:560px){
+ .app{overflow:hidden}
+ .rm-header{left:50%;right:auto;width:min(520px,100%);transform:translateX(-50%)}
+ #home .rm-map-card{margin-left:-1px;margin-right:-1px;border-radius:24px}
+ #map{height:480px}
+}
+@media(max-width:390px){
+ #map{height:55vh;min-height:360px}
+ #home .rm-booking-card{margin-top:-68px;padding:16px 14px}
+}
+
 </style></head><body><div class="app">
 <header class="rm-header"><div class="top"><div class="brand">R<span>M</span>obil</div><div class="city">📍 JUIZ DE FORA, MG</div></div><p>Mobilidade do seu jeito.</p></header>
 <main>
