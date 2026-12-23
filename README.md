@@ -13,17 +13,20 @@ Aplicativo web/PWA de mobilidade, corridas e entregas em Juiz de Fora (MG).
 - Solicitação de entrega avulsa com descrição do pacote, coleta/destino, orçamento e divisão inicial de 80% para o entregador / 20% plataforma; ofertas para entregadores aprovados.
 - Cadastro de motorista/entregador com aprovação manual; o usuário não pode aprovar o próprio cadastro.
 - Presença online e atualização da localização enquanto o app está aberto.
-- Rastreamento do profissional no mapa do passageiro durante viagens/entregas aceitas, com atualização periódica e rota estimada.
+- Rastreamento do profissional no mapa do passageiro durante viagens/entregas aceitas, com atualização em tempo real via Supabase Realtime e rota estimada.
+- Alertas em tempo real no app para novas ofertas e mudanças de estado, com vibração e notificações locais quando o usuário concede permissão.
+- Painel administrativo restrito ao papel `admin`, com fila de aprovação/reprovação de motoristas, contagem de profissionais online e corridas ativas.
 - RMobil Protege: ligação para 190, registro de ocorrência, contatos de confiança e captura voluntária local de áudio/vídeo.
 
 ## Limites importantes desta versão
 - Mapa e rotas usam serviços públicos OpenStreetMap, Photon e OSRM. A rota não considera trânsito ao vivo e esses serviços públicos não oferecem SLA comercial.
-- O rastreamento exige permissão de localização e o aplicativo do profissional aberto; o Android pode suspender atualizações em segundo plano. Ainda não há push notification.
+- O rastreamento exige permissão de localização e o aplicativo do profissional aberto; o Android pode suspender atualizações em segundo plano. Os alertas funcionam enquanto o app está conectado; push real em segundo plano ainda não está configurado.
 - O valor de entrega é uma estimativa de teste com divisão inicial 80/20; tarifas comerciais e repasses precisam ser homologados.
 - Pagamentos dentro do app não estão conectados. Dinheiro, Pix e cartão na maquininha são acertos externos; não há cobrança ou confirmação automática.
 - Áudio/vídeo permanece no aparelho/sessão; não há upload protegido nem painel de investigação.
 - O botão 190 apenas abre a ligação telefônica. Não chama a polícia automaticamente nem compartilha localização com autoridades.
-- Ainda falta painel administrativo completo para aprovar cadastros, gerenciar ocorrências, lojas e entregas.
+- O painel administrativo inicial de motoristas/corridas está implementado; gerenciamento de ocorrências, lojas, entregas, repasses e suporte ainda precisa ser ampliado.
+- Nenhuma conta possui atualmente o papel `admin` no banco; é necessário atribuir esse papel à conta responsável por procedimento seguro antes de acessar a área administrativa.
 - A área de loja/pedidos do comércio e integração com pedidos de lojas precisam de homologação específica.
 - Cache offline cobre o shell básico; autenticação, mapas, geocodificação, rotas e despacho precisam de internet.
 
