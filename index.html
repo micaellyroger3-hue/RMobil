@@ -156,8 +156,14 @@ async function trackCurrentTrip(){
  const ride=(rides||[]).find(t=>t.driver_id&&['accepted','driver_arriving','in_progress'].includes(t.state));
  const delivery=(deliveries||[]).find(t=>t.courier_id&&['accepted','pickup','in_transit'].includes(t.state));
  const job=ride?{driver:ride.driver_id,destination:ride.dropoff,label:ride.state==='accepted'?'Motorista aceitou a corrida':ride.state==='driver_arriving'?'Motorista a caminho':'Corrida em andamento'}:delivery?{driver:delivery.courier_id,destination:delivery.dropoff,label:delivery.state==='accepted'?'Entregador aceitou':delivery.state==='pickup'?'Coleta realizada':'Entrega a caminho'}:null;
- if(!job){box.style.display='none';if(trackingTimer){clearInterval(trackingTimer);trackingTimer=null}return}
+ if(!job){box.style.display='none';if(trackingTimer){clearInterval(trackingTimer);trackingTimer=null}if(window.rmTrackingChannel){sb.removeChannel(window.rmTrackingChannel);window.rmTrackingChannel=null;window.rmTrackingDriver=null}return}
  box.style.display='block';$('#trackingStatus').textContent=job.label+' · atualizando localização...';initTrackingMap();
+ if(window.rmTrackingDriver!==job.driver){
+  if(window.rmTrackingChannel)sb.removeChannel(window.rmTrackingChannel);
+  window.rmTrackingDriver=job.driver;
+  window.rmTrackingChannel=sb.channel('rmobil-live-location-'+job.driver)
+   .on('postgres_changes',{event:'*',schema:'public',table:'driver_live_locations',filter:'user_id=eq.'+job.driver},()=>trackCurrentTrip()).subscribe();
+ }
  const {data:loc,error}=await sb.from('driver_live_locations').select('latitude,longitude,updated_at,heading').eq('user_id',job.driver).maybeSingle();
  if(error||!loc){$('#trackingStatus').textContent=job.label+' · aguardando localização do profissional.';return}
  const point=[Number(loc.latitude),Number(loc.longitude)];if(!Number.isFinite(point[0])||!Number.isFinite(point[1]))return;
