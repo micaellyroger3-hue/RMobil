@@ -137,3 +137,31 @@ html,body{font-family:Inter,"SF Pro Display",system-ui,-apple-system,"Segoe UI",
 @media(min-width:560px){
  #home .rm-booking-card{max-width:490px!important;margin-left:auto!important;margin-right:auto!important}
 }
+
+
+/* RMobil — cartão de estimativa da viagem */
+.rm-trip-preview{
+ margin:14px 0 4px;padding:14px 14px 11px;border:1px solid #f0d8ca;
+ border-radius:17px;background:linear-gradient(145deg,#fffaf7,#fff2ea);
+ color:#202329;box-shadow:0 5px 16px #f45b1c0d;
+}
+.rm-trip-preview[hidden]{display:none!important}
+.rm-preview-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.rm-preview-head>div{display:flex;flex-direction:column;gap:3px}
+.rm-preview-kicker{font-size:8px;letter-spacing:1.1px;font-weight:900;color:#d94b10}
+.rm-preview-head b{font-size:15px;font-weight:850;color:#202329}
+.rm-preview-estimate{padding:6px 9px;border-radius:99px;background:#ffeadf;color:#c84910;font-size:9px;font-weight:850}
+.rm-preview-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.rm-preview-metrics>div{display:flex;align-items:center;gap:7px;min-width:0;padding:9px 7px;border-radius:12px;background:#fff;border:1px solid #f2e8e2}
+.rm-preview-icon{flex:0 0 25px;width:25px;height:25px;display:grid;place-items:center;border-radius:8px;background:#fff0e8;color:#e95717;font-size:11px;font-weight:900}
+.rm-preview-metrics>div>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rm-preview-metrics b{font-size:12px;line-height:1.15;font-weight:900;color:#202329;white-space:nowrap}
+.rm-preview-metrics small{font-size:8px;color:#777e87;white-space:nowrap}
+#tripPreview p{margin:9px 1px 0;font-size:9px;line-height:1.4;color:#777e87}
+@media(max-width:360px){
+ .rm-preview-metrics{gap:5px}
+ .rm-preview-metrics>div{gap:5px;padding:8px 5px}
+ .rm-preview-icon{width:22px;height:22px;flex-basis:22px}
+ .rm-preview-metrics b{font-size:11px}
+ .rm-preview-metrics small{font-size:7px}
+}
