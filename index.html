@@ -127,7 +127,12 @@ main{padding:0 12px}#home{padding-top:0}
 <section id="home" class="screen active"><div class="card rm-map-card"><div class="rm-map-top"><button class="rm-locate" id="locate" aria-label="Minha localização">◎</button></div><div id="map" class="map" aria-label="Mapa interativo de Juiz de Fora"></div><div class="rm-map-bottom"><span>📍 Juiz de Fora, MG</span><span>Rota aparece após escolher os endereços</span></div><div id="routeInfo" class="mapnote">Digite origem e destino para ver a rota.</div><div class="map-status" id="mapStatus">Ative sua localização para centralizar o mapa na sua posição.</div></div><div class="card rm-booking-card"><div class="eyebrow">OLÁ! BEM-VINDO AO RMOBIL</div><h2 class="rm-booking-title">Para onde vamos?</h2>
 <div class="modes"><button class="mode sel" data-m="Corrida"><span class="ico" aria-hidden="true"><svg viewBox="0 0 64 40"><path d="M9 25 13 14q2-5 8-5h21q5 0 8 5l5 11 3 3v7h-5a7 7 0 0 1-14 0H25a7 7 0 0 1-14 0H6v-7z" fill="currentColor"/><path d="m18 14-3 9h34l-4-9q-1-2-4-2H22q-3 0-4 2" fill="#fff" opacity=".88"/><circle cx="18" cy="34" r="4" fill="#22252a"/><circle cx="46" cy="34" r="4" fill="#22252a"/></svg></span>Carro</button><button class="mode" data-m="Moto"><span class="ico" aria-hidden="true"><svg viewBox="0 0 64 40"><path d="M12 29h8l8-12h11l7 12h7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="15" cy="30" r="7" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="51" cy="30" r="7" fill="none" stroke="currentColor" stroke-width="4"/><path d="m27 17 5-7h8l5 6M31 10h-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span>Moto</button><button class="mode" data-m="Entrega"><span class="ico" aria-hidden="true"><svg viewBox="0 0 64 40"><path d="M8 10h31v22H8zM39 18h10l8 8v6H39z" fill="currentColor"/><path d="M45 21h4l5 5H45z" fill="#fff" opacity=".9"/><circle cx="19" cy="33" r="5" fill="#25282c"/><circle cx="48" cy="33" r="5" fill="#25282c"/></svg></span>Entrega</button></div>
 <label>De onde vamos sair?</label><div class="fieldicon origin"><input id="from" autocomplete="off" placeholder="Comece a digitar o endereço"><div id="fromSuggestions" class="suggestions"></div></div><label>Para onde?</label><div class="fieldicon dest"><input id="to" autocomplete="off" placeholder="Rua, número, bairro..."><div id="toSuggestions" class="suggestions"></div></div>
-<div id="packageField" style="display:none"><label>O que será transportado?</label><input id="packageDescription" maxlength="160" placeholder="Ex.: documento, compra, pacote pequeno"></div><div class="row2"><div><label>Pagamento</label><select id="pay"><option>Dinheiro</option><option>Pix</option><option>Cartão de crédito na maquininha</option><option>Cartão de débito na maquininha</option></select></div><div><label>Quando?</label><select id="when"><option>Agora</option><option>Agendar depois</option></select></div></div>
+<div id="packageField" style="display:none"><label>O que será transportado?</label><input id="packageDescription" maxlength="160" placeholder="Ex.: documento, compra, pacote pequeno"></div><div id="tripPreview" class="rm-trip-preview" hidden aria-live="polite">
+ <div class="rm-preview-head"><div><span class="rm-preview-kicker">RESUMO DO TRAJETO</span><b id="previewMode">Carro</b></div><span class="rm-preview-estimate">Estimativa</span></div>
+ <div class="rm-preview-metrics"><div><span class="rm-preview-icon">↗</span><div><b id="previewDistance">—</b><small>Distância</small></div></div><div><span class="rm-preview-icon">◷</span><div><b id="previewDuration">—</b><small>Tempo de rota</small></div></div><div><span class="rm-preview-icon">R$</span><div><b id="previewFare">—</b><small>Valor previsto</small></div></div></div>
+ <p id="previewNote">Estimativa calculada pela rota. Não representa disponibilidade de motorista nem trânsito ao vivo.</p>
+</div>
+<div class="row2"><div><label>Pagamento</label><select id="pay"><option>Dinheiro</option><option>Pix</option><option>Cartão de crédito na maquininha</option><option>Cartão de débito na maquininha</option></select></div><div><label>Quando?</label><select id="when"><option>Agora</option><option>Agendar depois</option></select></div></div>
 <button class="primary" id="ask">Solicitar RMobil</button><div class="rm-promo"><div class="promo-icon">％</div><div><b>Viaje com praticidade</b><span>Peça sua corrida ou entrega em poucos toques. Acompanhe tudo pelo RMobil.</span></div></div><div class="rm-map-actions"><button class="secondary" id="waze">↗ Abrir rota no Waze</button><span>🟢 Origem&nbsp;&nbsp; 🟠 Destino&nbsp;&nbsp; 🔵 Você</span></div><p class="hint" id="connectionHint">Entre na sua conta para salvar a solicitação na plataforma e acompanhar em outros aparelhos.</p></div>
 </section>
 <section id="history" class="screen"><div class="card"><div class="eyebrow">SEU HISTÓRICO</div><h2 style="font-size:20px;margin-top:5px">Minhas solicitações</h2><div id="list" class="empty">Nenhuma solicitação ainda.</div><div id="trackingBox" style="display:none;margin-top:14px"><h2>🚘 Acompanhe sua viagem</h2><div id="trackingStatus" class="muted">Aguardando atualização do motorista...</div><div id="trackingMap" class="map" style="height:220px;margin-top:9px"></div><p class="mapnote">A posição é atualizada enquanto o motorista compartilha a localização e mantém o aplicativo ativo.</p></div></div></section>
@@ -155,8 +160,27 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 function showScreen(id){const target=document.getElementById(id);if(!target)return;document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.nav').forEach(x=>{const active=x.dataset.tab===id;x.classList.toggle('active',active);x.setAttribute('aria-current',active?'page':'false')});if(id==='history'){render();setTimeout(initTrackingMap,180)}if(id==='driver')renderOffers();if(id==='safety')loadContacts();if(id==='shopping')renderShopPanel();if(id==='admin')loadAdminPanel();if(id==='home'){setTimeout(()=>{initMainMap();if(map)map.invalidateSize(true)},180)}}
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();showScreen(b.dataset.tab)}));
 document.querySelectorAll('[data-tab]').forEach(b=>{b.setAttribute('type','button');b.setAttribute('aria-label',b.textContent.trim())});
-document.querySelectorAll('[data-m]').forEach(b=>{b.type='button';b.setAttribute('aria-pressed',b.classList.contains('sel')?'true':'false');b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('[data-m]').forEach(x=>{const active=x===b;x.classList.toggle('sel',active);x.setAttribute('aria-pressed',active?'true':'false')});$('#to').placeholder=mode==='Entrega'?'Endereço de entrega':'Digite o endereço de destino';$('#packageField').style.display=mode==='Entrega'?'block':'none';$('#ask').textContent=mode==='Entrega'?'Solicitar entrega':'Solicitar RMobil';$('#connectionHint').textContent=mode==='Entrega'?'Informe coleta e destino para solicitar uma entrega.':mode==='Moto'?'Corrida de moto selecionada. Informe origem e destino.':'Corrida de carro selecionada. Informe origem e destino.'}});
+document.querySelectorAll('[data-m]').forEach(b=>{b.type='button';b.setAttribute('aria-pressed',b.classList.contains('sel')?'true':'false');b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('[data-m]').forEach(x=>{const active=x===b;x.classList.toggle('sel',active);x.setAttribute('aria-pressed',active?'true':'false')});$('#to').placeholder=mode==='Entrega'?'Endereço de entrega':'Digite o endereço de destino';$('#packageField').style.display=mode==='Entrega'?'block':'none';$('#ask').textContent=mode==='Entrega'?'Solicitar entrega':'Solicitar RMobil';$('#connectionHint').textContent=mode==='Entrega'?'Informe coleta e destino para solicitar uma entrega.':mode==='Moto'?'Corrida de moto selecionada. Informe origem e destino.':'Corrida de carro selecionada. Informe origem e destino.';updateTripPreview()}});
 
+function quoteCurrentRoute(){
+ const distance=window.lastRoute?.distance||0;
+ const base=7,perKm=2.2;
+ return distance?Math.max(7,Math.round((base+distance/1000*perKm)*100)/100):7;
+}
+function updateTripPreview(){
+ const panel=$('#tripPreview');
+ if(!panel)return;
+ if(!window.lastRoute||!fromPlace||!toPlace){panel.hidden=true;return}
+ const distanceKm=(window.lastRoute.distance/1000).toFixed(1).replace('.',',');
+ const minutes=Math.max(1,Math.round(window.lastRoute.duration/60));
+ const fare=mode==='Entrega'?Math.max(5,quoteCurrentRoute()):quoteCurrentRoute();
+ $('#previewMode').textContent=mode==='Entrega'?'Entrega':mode==='Moto'?'Moto':'Carro';
+ $('#previewDistance').textContent=distanceKm+' km';
+ $('#previewDuration').textContent='~'+minutes+' min';
+ $('#previewFare').textContent='R$ '+fare.toFixed(2).replace('.',',');
+ $('#previewNote').textContent='Tempo estimado pela rota, sem trânsito ao vivo. Motoristas disponíveis e horário de chegada serão informados somente quando houver confirmação.';
+ panel.hidden=false;
+}
 async function createTrip(){
  const from=$('#from').value.trim(),to=$('#to').value.trim();
  if(!from||!to){toast('Preencha origem e destino.');return}
@@ -164,7 +188,7 @@ async function createTrip(){
  const {data:{user},error:authError}=await sb.auth.getUser();
  if(authError||!user){toast('Entre ou crie sua conta antes de solicitar.');showScreen('account');return}
  const distance=window.lastRoute?.distance||null;
- const fare=window.lastRoute?Math.max(7,Math.round((7+window.lastRoute.distance/1000*2.2)*100)/100):7;
+ const fare=quoteCurrentRoute();
  if(mode==='Entrega'){
    const {data:deliveryId,error}=await sb.rpc('create_delivery_job',{p_pickup:{label:fromPlace.label,latitude:fromPlace.lat,longitude:fromPlace.lon},p_dropoff:{label:toPlace.label,latitude:toPlace.lat,longitude:toPlace.lon},p_package_description:$('#packageDescription').value.trim(),p_distance_meters:distance,p_quoted_total:Math.max(5,fare)});
    if(error){toast('Não foi possível criar a entrega: '+error.message);return}
@@ -354,6 +378,7 @@ async function suggest(inputId,boxId,setter){
   const currentRequest=requestId;
   if(controller){controller.abort();controller=null}
   setter(null);
+  window.lastRoute=null;updateTripPreview();
   const q=input.value.trim();
   if(q.length<3){box.innerHTML='';return}
   box.innerHTML='<div class="muted">Buscando endereços...</div>';
@@ -400,8 +425,8 @@ async function drawRoute(){if(!fromPlace||!toPlace||!map)return;try{
  routeLayer=L.geoJSON(rt.geometry,{style:{color:'#ff641c',weight:6,opacity:1,lineCap:'round',lineJoin:'round'}}).addTo(map);
  const bounds=L.latLngBounds([ [fromPlace.lat,fromPlace.lon],[toPlace.lat,toPlace.lon] ]);
  map.fitBounds(routeLayer.getBounds().pad(0.12),{padding:[38,38],maxZoom:16});
- $('#routeInfo').textContent=(rt.distance/1000).toFixed(1)+' km · '+Math.round(rt.duration/60)+' min estimados · origem e destino marcados no mapa. Trânsito ao vivo não incluído.';
- }catch(e){$('#routeInfo').textContent='Não foi possível calcular a rota agora. Confira os endereços e tente novamente.';toast('Serviço de rota temporariamente indisponível.')}}
+ $('#routeInfo').textContent=(rt.distance/1000).toFixed(1)+' km · '+Math.round(rt.duration/60)+' min estimados · origem e destino marcados no mapa. Trânsito ao vivo não incluído.';updateTripPreview();
+ }catch(e){window.lastRoute=null;updateTripPreview();$('#routeInfo').textContent='Não foi possível calcular a rota agora. Confira os endereços e tente novamente.';toast('Serviço de rota temporariamente indisponível.')}}
 suggest('#from','#fromSuggestions',v=>fromPlace=v);suggest('#to','#toSuggestions',v=>toPlace=v);
 $('#waze').onclick=()=>{if(!toPlace){toast('Escolha o destino na lista de endereços.');return}window.open('https://www.waze.com/ul?ll='+toPlace.lat+'%2C'+toPlace.lon+'&navigate=yes','_blank')};
 $('#signIn').onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:$('#authEmail').value,password:$('#authPassword').value});$('#authStatus').textContent=error?error.message:'Login realizado.';if(!error)toast('Você entrou na RMobil.')};
