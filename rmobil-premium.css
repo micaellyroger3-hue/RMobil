@@ -219,3 +219,12 @@ html,body{font-family:Inter,"SF Pro Display",system-ui,-apple-system,"Segoe UI",
  .rm-booking-card .mode .ico{height:56px!important}
  .rm-booking-card .mode .ico svg.vehicle-art{height:56px!important}
 }
+
+/* Catálogo fotográfico RMobil — substitui os desenhos vetoriais */
+.rm-booking-card .mode .ico{width:100%!important;height:78px!important;display:flex!important;align-items:center!important;justify-content:center!important;margin:0!important;overflow:visible!important}
+.rm-booking-card .mode .ico img.vehicle-photo{display:block!important;width:100%!important;max-width:164px!important;height:78px!important;object-fit:contain!important;filter:drop-shadow(0 5px 5px #18212b22)!important}
+.rm-booking-card .mode{min-height:137px!important;gap:4px!important;padding:10px 4px 11px!important;border-radius:19px!important}
+.rm-booking-card .mode.sel{background:linear-gradient(180deg,#fff8f2,#ffede3)!important;border:1.7px solid #ff641c!important}
+.rm-booking-card .mode .mode-name{font-size:14px!important;font-weight:850!important}
+.rm-booking-card .mode small{font-size:9px!important}
+@media(max-width:390px){.rm-booking-card .mode{min-height:124px!important}.rm-booking-card .mode .ico{height:67px!important}.rm-booking-card .mode .ico img.vehicle-photo{height:67px!important}}
