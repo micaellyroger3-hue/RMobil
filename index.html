@@ -121,11 +121,53 @@ main{padding:0 12px}#home{padding-top:0}
 @media(min-width:560px){.app{overflow:hidden}.rm-header{left:50%;right:auto;width:min(520px,100%);transform:translateX(-50%)}#home .rm-map-card{margin-left:-1px;margin-right:-1px;border-radius:24px}#map{height:480px}}
 @media(max-width:390px){#map{height:55vh;min-height:360px}#home .rm-booking-card{margin-top:-68px;padding:16px 14px}}
 
-</style><link rel="stylesheet" href="./rmobil-premium.css?v=20261225-1"></head><body><div class="app">
+</style><link rel="stylesheet" href="./rmobil-premium.css?v=20261225-2"></head><body><div class="app">
 <header class="rm-header"><div class="top"><div class="brand">R<span>M</span>obil</div><div class="city">📍 JUIZ DE FORA, MG</div></div><p>Mobilidade do seu jeito.</p></header>
 <main>
 <section id="home" class="screen active"><div class="card rm-map-card"><div class="rm-map-top"><button class="rm-locate" id="locate" aria-label="Minha localização">◎</button></div><div id="map" class="map" aria-label="Mapa interativo de Juiz de Fora"></div><div class="rm-map-bottom"><span>📍 Juiz de Fora, MG</span><span>Rota aparece após escolher os endereços</span></div><div id="routeInfo" class="mapnote">Digite origem e destino para ver a rota.</div><div class="map-status" id="mapStatus">Ative sua localização para centralizar o mapa na sua posição.</div></div><div class="card rm-booking-card"><div class="eyebrow">OLÁ! BEM-VINDO AO RMOBIL</div><h2 class="rm-booking-title">Para onde vamos?</h2>
-<div class="modes"><button class="mode sel" data-m="Corrida"><span class="ico" aria-hidden="true"><svg viewBox="0 0 80 56" role="img" aria-label="Carro"><path d="M12 34 17 21q2-6 9-6h28q7 0 10 7l5 12 3 3v9H8v-9z" fill="currentColor"/><path d="m23 21-4 11h43l-5-11q-1-2-5-2H28q-4 0-5 2" fill="#fff" opacity=".94"/><path d="M10 37h60" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><circle cx="23" cy="45" r="7" fill="#25282d"/><circle cx="58" cy="45" r="7" fill="#25282d"/><circle cx="23" cy="45" r="3" fill="#d9dde2"/><circle cx="58" cy="45" r="3" fill="#d9dde2"/></svg></span><span class="mode-name">Carro</span><small>Até 4 pessoas</small></button><button class="mode" data-m="Moto"><span class="ico" aria-hidden="true"><svg viewBox="0 0 80 56" role="img" aria-label="Moto"><circle cx="17" cy="42" r="10" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="64" cy="42" r="10" fill="none" stroke="currentColor" stroke-width="4"/><path d="M17 42h12l11-17h12l12 17M35 25l-6-8h11l8 8M48 25l8-8h8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M39 25h12l7 8H34z" fill="currentColor" opacity=".22"/></svg></span><span class="mode-name">Moto</span><small>Viagem ágil</small></button><button class="mode" data-m="Entrega"><span class="ico" aria-hidden="true"><svg viewBox="0 0 80 56" role="img" aria-label="Veículo de entrega"><path d="M8 13h43v31H8z" fill="currentColor"/><path d="M51 23h11l10 11v10H51z" fill="currentColor"/><path d="M57 27h5l7 8H57z" fill="#fff" opacity=".9"/><path d="M14 19h30v19H14z" fill="#fff" opacity=".16"/><circle cx="23" cy="45" r="7" fill="#25282d"/><circle cx="61" cy="45" r="7" fill="#25282d"/><circle cx="23" cy="45" r="3" fill="#d9dde2"/><circle cx="61" cy="45" r="3" fill="#d9dde2"/></svg></span><span class="mode-name">Entrega</span><small>Pacotes e objetos</small></button></div>
+<div class="modes">
+<button class="mode sel" data-m="Corrida"><span class="ico"><svg viewBox="0 0 180 100" role="img" aria-label="Carro moderno RMobil" class="vehicle-art">
+<defs><linearGradient id="carBody" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".48" stop-color="#dce2e8"/><stop offset="1" stop-color="#8f9aa6"/></linearGradient><linearGradient id="carGlass" x2="0" y2="1"><stop stop-color="#647687"/><stop offset="1" stop-color="#18232d"/></linearGradient><linearGradient id="carOrange" x2="1"><stop stop-color="#ff9b38"/><stop offset="1" stop-color="#f04b0b"/></linearGradient></defs>
+<ellipse cx="91" cy="83" rx="76" ry="8" fill="#17202a" opacity=".15"/>
+<path d="M19 66 26 50q4-8 16-10l20-23q5-6 15-6h36q11 0 18 9l19 23q8 3 11 11l2 14-7 8H21l-7-6z" fill="url(#carBody)" stroke="#7d8995" stroke-width="1.5"/>
+<path d="m68 22-17 19h48V17H79q-7 0-11 5zm37-5v24h40l-17-20q-5-4-11-4z" fill="url(#carGlass)" stroke="#8b98a4" stroke-width="1.3"/>
+<path d="M100 18v23" stroke="#aeb9c3" stroke-width="2"/>
+<path d="M20 60q31 7 65 6t77-7" fill="none" stroke="#fff" stroke-width="2" opacity=".75"/>
+<path d="M18 58 35 55l-4 9-15 1z" fill="url(#carOrange)"/><path d="m151 55 13 4 1 7-13-1z" fill="#fff2d7"/>
+<path d="M42 74h99" stroke="#6e7b88" stroke-width="2" opacity=".5"/>
+<circle cx="48" cy="75" r="13" fill="#202832"/><circle cx="48" cy="75" r="7" fill="#aeb8c2"/><circle cx="48" cy="75" r="3" fill="#47515b"/>
+<circle cx="139" cy="75" r="13" fill="#202832"/><circle cx="139" cy="75" r="7" fill="#aeb8c2"/><circle cx="139" cy="75" r="3" fill="#47515b"/>
+<path d="M62 13h49" stroke="#fff" stroke-width="2" opacity=".8" stroke-linecap="round"/>
+</svg></span><span class="mode-name">Carro</span><small>Até 4 pessoas</small></button>
+<button class="mode" data-m="Moto"><span class="ico"><svg viewBox="0 0 180 100" role="img" aria-label="Motocicleta de transporte RMobil" class="vehicle-art">
+<defs><linearGradient id="motoPaint" x2="0" y2="1"><stop stop-color="#ff9b3d"/><stop offset="1" stop-color="#e94a0a"/></linearGradient><linearGradient id="motoMetal"><stop stop-color="#cfd6dc"/><stop offset=".5" stop-color="#47525d"/><stop offset="1" stop-color="#aeb7c0"/></linearGradient></defs>
+<ellipse cx="90" cy="84" rx="68" ry="7" fill="#17202a" opacity=".14"/>
+<circle cx="43" cy="72" r="18" fill="#202832"/><circle cx="43" cy="72" r="11" fill="none" stroke="#aeb8c2" stroke-width="3"/><circle cx="43" cy="72" r="3" fill="#697580"/>
+<circle cx="139" cy="72" r="18" fill="#202832"/><circle cx="139" cy="72" r="11" fill="none" stroke="#aeb8c2" stroke-width="3"/><circle cx="139" cy="72" r="3" fill="#697580"/>
+<path d="m43 72 24-25 23 25h-29l17-31 27 1 34 30" fill="none" stroke="url(#motoMetal)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="m70 48 12-16 23-2 15 13-14 14-26-1z" fill="url(#motoPaint)" stroke="#a63b0b" stroke-width="1.5"/>
+<path d="m86 31 8-12 19 1 8 8-16 4z" fill="#26313b"/><path d="m91 19 16-2 8 4-22 2z" fill="#687785"/>
+<path d="m112 40 17-8 12 7-4 8-22 1z" fill="#222b34"/><path d="m131 34 10-8 4 1-7 11" fill="none" stroke="#343e48" stroke-width="4" stroke-linecap="round"/>
+<path d="m137 30 9-8 12 1" fill="none" stroke="#7c8994" stroke-width="3" stroke-linecap="round"/>
+<path d="M58 45 47 35l-8 1" fill="none" stroke="#333e48" stroke-width="4" stroke-linecap="round"/>
+<path d="m74 47-10-8 9-7 19 1" fill="none" stroke="#f4a15a" stroke-width="3"/>
+<path d="m84 57 19 0" stroke="#f7f8fa" stroke-width="3" opacity=".6"/>
+</svg></span><span class="mode-name">Moto</span><small>Viagem ágil</small></button>
+<button class="mode" data-m="Entrega"><span class="ico"><svg viewBox="0 0 180 100" role="img" aria-label="Van de entregas RMobil" class="vehicle-art">
+<defs><linearGradient id="vanBody" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".6" stop-color="#e4e8ed"/><stop offset="1" stop-color="#9ca7b2"/></linearGradient><linearGradient id="vanGlass" x2="0" y2="1"><stop stop-color="#647687"/><stop offset="1" stop-color="#18232d"/></linearGradient></defs>
+<ellipse cx="91" cy="84" rx="76" ry="8" fill="#17202a" opacity=".15"/>
+<path d="M17 24q0-8 9-8h83q7 0 11 7l28 31h12q6 0 7 7v12H15V27q0-3 2-3z" fill="url(#vanBody)" stroke="#87939f" stroke-width="1.5"/>
+<path d="M119 25h-13v31h39z" fill="url(#vanGlass)" stroke="#85919d" stroke-width="1.4"/>
+<path d="M22 23h78v43H22z" fill="#f8fafb" stroke="#d1d7dd"/>
+<path d="M35 32h49v26H35z" fill="#ff641c" opacity=".1"/>
+<path d="M43 54V36h8l9 8v10z" fill="#f15a18"/><path d="M57 54V36h8v18z" fill="#f15a18"/><path d="M70 54V36h8v18z" fill="#f15a18"/>
+<path d="M20 68h142" stroke="#6e7b88" stroke-width="2" opacity=".5"/>
+<path d="M17 60h10v7H17z" fill="#ff641c"/><path d="M151 61h12v7h-12z" fill="#fff2d7"/>
+<circle cx="48" cy="75" r="13" fill="#202832"/><circle cx="48" cy="75" r="7" fill="#aeb8c2"/><circle cx="48" cy="75" r="3" fill="#47515b"/>
+<circle cx="139" cy="75" r="13" fill="#202832"/><circle cx="139" cy="75" r="7" fill="#aeb8c2"/><circle cx="139" cy="75" r="3" fill="#47515b"/>
+<path d="M29 18h70" stroke="#fff" stroke-width="2" opacity=".8" stroke-linecap="round"/>
+</svg></span><span class="mode-name">Entrega</span><small>Pacotes e objetos</small></button>
+</div>
 <label>De onde vamos sair?</label><div class="fieldicon origin"><input id="from" autocomplete="off" placeholder="Comece a digitar o endereço"><div id="fromSuggestions" class="suggestions"></div></div><label>Para onde?</label><div class="fieldicon dest"><input id="to" autocomplete="off" placeholder="Rua, número, bairro..."><div id="toSuggestions" class="suggestions"></div></div>
 <div id="packageField" style="display:none"><label>O que será transportado?</label><input id="packageDescription" maxlength="160" placeholder="Ex.: documento, compra, pacote pequeno"></div><div id="tripPreview" class="rm-trip-preview" hidden aria-live="polite">
  <div class="rm-preview-head"><div><span class="rm-preview-kicker">RESUMO DO TRAJETO</span><b id="previewMode">Carro</b></div><span class="rm-preview-estimate">Estimativa</span></div>
