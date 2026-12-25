@@ -426,7 +426,7 @@ async function suggest(inputId,boxId,setter){
     if(!items.length){box.innerHTML='<div class="muted">Nenhum endereço encontrado. Tente informar rua e bairro.</div>';return}
     box.innerHTML=items.map((item,index)=>'<button type="button" class="suggestion" data-i="'+index+'">'+esc(item.label)+'</button>').join('');
     box.querySelectorAll('button').forEach((button,index)=>button.onclick=()=>{
-     const item=items[index];input.value=item.label;setter({label:item.label,lat:item.lat,lon:item.lon});box.innerHTML='';
+     const item=items[index];input.value=item.label;setter({label:item.label,lat:item.lat,lon:item.lon,approximate:!!item.approximate});box.innerHTML='';
      if(fromPlace&&toPlace)drawRoute();
     });
    }catch(error){
