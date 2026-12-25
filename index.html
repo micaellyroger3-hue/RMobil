@@ -346,7 +346,7 @@ async function fetchWithTimeout(url,parentSignal,headers={}){
 }
 async function searchAddresses(query,signal){
  const q=query+', Juiz de Fora, Minas Gerais, Brasil';
- const numberMatch=query.match(/(?:^|\\s)(\\d+[A-Za-z]?)\\s*$/);
+ const numberMatch=query.match(/(?:^|\s)(\d+[A-Za-z]?)\s*$/);
  const requestedNumber=numberMatch?numberMatch[1]:null;
  const results=[];
  let photonError=null,nominatimError=null;
