@@ -121,6 +121,31 @@ main{padding:0 12px}#home{padding-top:0}
 @media(min-width:560px){.app{overflow:hidden}.rm-header{left:50%;right:auto;width:min(520px,100%);transform:translateX(-50%)}#home .rm-map-card{margin-left:-1px;margin-right:-1px;border-radius:24px}#map{height:480px}}
 @media(max-width:390px){#map{height:55vh;min-height:360px}#home .rm-booking-card{margin-top:-68px;padding:16px 14px}}
 
+
+/* Acompanhamento de viagem: etapas, profissional e mapa em tempo real */
+.rm-tracking{padding:15px!important;border:1px solid #3b3430!important;border-radius:19px!important;background:linear-gradient(155deg,#202226,#17191c)!important}
+.rm-tracking-head{display:flex;flex-direction:column;gap:5px}
+.rm-track-kicker{font-size:9px;letter-spacing:1.3px;font-weight:900;color:#ff8a50}
+.rm-tracking-head h2{font-size:19px!important;margin:0!important}
+.rm-tracking-head strong{font-size:12px;color:#f2f2f2}
+.rm-track-timeline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:17px 0 14px}
+.rm-track-step{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;color:#81858d;font-size:8px;line-height:1.25;font-weight:750}
+.rm-track-dot{width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:#30343a;border:1px solid #484c53;color:#b8bbc0;font-size:10px;font-style:normal}
+.rm-track-step.done{color:#f1b18f}
+.rm-track-step.done .rm-track-dot{background:#482719;border-color:#ff641c;color:#ff9b6c}
+.rm-track-step.current .rm-track-dot{box-shadow:0 0 0 4px #ff641c24}
+.rm-track-pulse{display:flex;gap:3px;position:absolute;top:9px;right:-2px}
+.rm-track-pulse b{width:4px;height:4px;border-radius:50%;background:#ff8a50;animation:rmTrackPulse 1s infinite ease-in-out}
+.rm-track-pulse b:nth-child(2){animation-delay:.16s}.rm-track-pulse b:nth-child(3){animation-delay:.32s}
+@keyframes rmTrackPulse{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
+.rm-track-driver{display:flex;align-items:center;gap:11px;padding:12px;border:1px solid #383c42;background:#25282d;border-radius:14px}
+.rm-track-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:13px;display:grid;place-items:center;background:#3a261d;font-size:23px}
+.rm-track-driver>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.rm-track-driver b{font-size:12px;color:#f7f7f5;overflow-wrap:anywhere}
+.rm-track-driver small{font-size:10px;line-height:1.4;color:#b2b5bb}
+.rm-tracking-map{height:270px!important;min-height:240px!important;border-radius:15px!important;border:1px solid #393d43!important}
+.rm-tracking .mapnote{font-size:10px;line-height:1.45;color:#aeb2b9}
+
 </style><link rel="stylesheet" href="./rmobil-premium.css?v=20261225-3"></head><body><div class="app">
 <header class="rm-header"><div class="top"><div class="brand">R<span>M</span>obil</div><div class="city">📍 JUIZ DE FORA, MG</div></div><p>Mobilidade do seu jeito.</p></header>
 <main>
@@ -235,7 +260,7 @@ async function render(){
 }
 let trackingMap=null,trackingDriverMarker=null,trackingDestMarker=null,trackingRouteLayer=null,trackingRouteGlow=null,trackingJobKey=null,trackingRouteAt=0;
 function initTrackingMap(){const el=$('#trackingMap');if(!el||!window.L)return;if(!trackingMap){trackingMap=L.map(el,{zoomControl:false,zoomAnimation:false,fadeAnimation:false}).setView([-21.7642,-43.3503],14);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,maxNativeZoom:19,detectRetina:true,updateWhenIdle:true,updateWhenZooming:false,keepBuffer:3,subdomains:'abc',attribution:'© OpenStreetMap contributors'}).addTo(trackingMap);L.control.zoom({position:'bottomright'}).addTo(trackingMap)}setTimeout(()=>trackingMap.invalidateSize(),150)}
-function trackingTimeline(state){const steps=[['searching','Procurando profissional'],['accepted','Profissional encontrado'],['driver_arriving','A caminho'],['in_progress','Viagem em andamento']];let current=state==='requested'||state==='pending'?-1:state==='offered'?0:steps.findIndex(x=>x[0]===state);if(state==='pickup')current=2;if(state==='in_transit')current=3;return steps.map((x,i)=>'<div class="rm-track-step '+(i<=current?'done ':'')+(i===current?'current':'')+'"><span class="rm-track-dot">'+(i<current?'✓':i+1)+'</span><span>'+x[1]+'</span>'+(i===current&&current<1?'<i class="rm-track-pulse"><b></b><b></b><b></b></i>':'')+'</div>').join('')}
+function trackingTimeline(state){const steps=[['searching','Procurando profissional'],['accepted','Profissional encontrado'],['driver_arriving','A caminho'],['in_progress','Viagem em andamento']];let current=state==='requested'||state==='pending'||state==='offered'?0:steps.findIndex(x=>x[0]===state);if(state==='pickup')current=2;if(state==='in_transit')current=3;return steps.map((x,i)=>'<div class="rm-track-step '+(i<=current?'done ':'')+(i===current?'current':'')+'"><span class="rm-track-dot">'+(i<current?'✓':i+1)+'</span><span>'+x[1]+'</span>'+(i===current&&current<1?'<i class="rm-track-pulse"><b></b><b></b><b></b></i>':'')+'</div>').join('')}
 async function trackCurrentTrip(){
  const box=$('#trackingBox');if(!box)return;
  const [{data:rides,error:re},{data:deliveries,error:de}]=await Promise.all([sb.rpc('get_my_ride_trips'),sb.rpc('get_my_deliveries')]);
