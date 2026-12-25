@@ -166,10 +166,18 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',e=
 document.querySelectorAll('[data-tab]').forEach(b=>{b.setAttribute('type','button');b.setAttribute('aria-label',b.textContent.trim())});
 document.querySelectorAll('[data-m]').forEach(b=>{b.type='button';b.setAttribute('aria-pressed',b.classList.contains('sel')?'true':'false');b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('[data-m]').forEach(x=>{const active=x===b;x.classList.toggle('sel',active);x.setAttribute('aria-pressed',active?'true':'false')});$('#to').placeholder=mode==='Entrega'?'Endereço de entrega':'Digite o endereço de destino';$('#packageField').style.display=mode==='Entrega'?'block':'none';$('#ask').textContent=mode==='Entrega'?'Solicitar entrega':'Solicitar RMobil';$('#connectionHint').textContent=mode==='Entrega'?'Informe coleta e destino para solicitar uma entrega.':mode==='Moto'?'Corrida de moto selecionada. Informe origem e destino.':'Corrida de carro selecionada. Informe origem e destino.';updateTripPreview()}});
 
+// Tarifas iniciais por modalidade (valores em reais).
+// Centralizadas aqui para manter prévia e solicitação sempre iguais.
+const RMOBIL_FARES={
+ 'Corrida':{base:7,perKm:2.2,min:7},
+ 'Moto':{base:4,perKm:1.2,min:4},
+ 'Entrega':{base:5,perKm:1.5,min:5}
+};
 function quoteCurrentRoute(){
- const distance=window.lastRoute?.distance||0;
- const base=7,perKm=2.2;
- return distance?Math.max(7,Math.round((base+distance/1000*perKm)*100)/100):7;
+ const distance=Math.max(0,Number(window.lastRoute?.distance)||0);
+ const fare=RMOBIL_FARES[mode]||RMOBIL_FARES['Corrida'];
+ const total=fare.base+(distance/1000)*fare.perKm;
+ return Math.round(Math.max(fare.min,total)*100)/100;
 }
 function updateTripPreview(){
  const panel=$('#tripPreview');
@@ -177,7 +185,7 @@ function updateTripPreview(){
  if(!window.lastRoute||!fromPlace||!toPlace){panel.hidden=true;return}
  const distanceKm=(window.lastRoute.distance/1000).toFixed(1).replace('.',',');
  const minutes=Math.max(1,Math.round(window.lastRoute.duration/60));
- const fare=mode==='Entrega'?Math.max(5,quoteCurrentRoute()):quoteCurrentRoute();
+ const fare=quoteCurrentRoute();
  $('#previewMode').textContent=mode==='Entrega'?'Entrega':mode==='Moto'?'Moto':'Carro';
  $('#previewDistance').textContent=distanceKm+' km';
  $('#previewDuration').textContent='~'+minutes+' min';
@@ -194,7 +202,7 @@ async function createTrip(){
  const distance=window.lastRoute?.distance||null;
  const fare=quoteCurrentRoute();
  if(mode==='Entrega'){
-   const {data:deliveryId,error}=await sb.rpc('create_delivery_job',{p_pickup:{label:fromPlace.label,latitude:fromPlace.lat,longitude:fromPlace.lon},p_dropoff:{label:toPlace.label,latitude:toPlace.lat,longitude:toPlace.lon},p_package_description:$('#packageDescription').value.trim(),p_distance_meters:distance,p_quoted_total:Math.max(5,fare)});
+   const {data:deliveryId,error}=await sb.rpc('create_delivery_job',{p_pickup:{label:fromPlace.label,latitude:fromPlace.lat,longitude:fromPlace.lon},p_dropoff:{label:toPlace.label,latitude:toPlace.lat,longitude:toPlace.lon},p_package_description:$('#packageDescription').value.trim(),p_distance_meters:distance,p_quoted_total:fare});
    if(error){toast('Não foi possível criar a entrega: '+error.message);return}
    const {data:sent,error:dispatchError}=await sb.rpc('dispatch_delivery_job',{p_delivery_id:deliveryId});
    if(dispatchError)toast('Entrega salva; distribuição pendente: '+dispatchError.message);
