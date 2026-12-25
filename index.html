@@ -233,30 +233,41 @@ async function render(){
  $('#list').innerHTML=rideHtml+deliveryHtml||((error||deliveryError)?'Não foi possível carregar o histórico.':'Nenhuma solicitação ainda.');
  await trackCurrentTrip();
 }
-let trackingMap=null,trackingDriverMarker=null,trackingDestMarker=null,trackingRouteLayer=null,trackingRouteGlow=null,trackingTimer=null;
-function initTrackingMap(){const el=$('#trackingMap');if(!el||!window.L)return;if(!trackingMap){trackingMap=L.map(el,{zoomControl:false,zoomAnimation:false,fadeAnimation:false}).setView([-21.7642,-43.3503],13);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,maxNativeZoom:19,detectRetina:true,updateWhenIdle:true,updateWhenZooming:false,keepBuffer:3,subdomains:'abc',attribution:'© OpenStreetMap contributors'}).addTo(trackingMap);L.control.zoom({position:'bottomright'}).addTo(trackingMap)}setTimeout(()=>trackingMap.invalidateSize(),150)}
+let trackingMap=null,trackingDriverMarker=null,trackingDestMarker=null,trackingRouteLayer=null,trackingRouteGlow=null,trackingJobKey=null,trackingRouteAt=0;
+function initTrackingMap(){const el=$('#trackingMap');if(!el||!window.L)return;if(!trackingMap){trackingMap=L.map(el,{zoomControl:false,zoomAnimation:false,fadeAnimation:false}).setView([-21.7642,-43.3503],14);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,maxNativeZoom:19,detectRetina:true,updateWhenIdle:true,updateWhenZooming:false,keepBuffer:3,subdomains:'abc',attribution:'© OpenStreetMap contributors'}).addTo(trackingMap);L.control.zoom({position:'bottomright'}).addTo(trackingMap)}setTimeout(()=>trackingMap.invalidateSize(),150)}
+function trackingTimeline(state){const steps=[['searching','Procurando profissional'],['accepted','Profissional encontrado'],['driver_arriving','A caminho'],['in_progress','Viagem em andamento']];let current=state==='requested'||state==='pending'?-1:state==='offered'?0:steps.findIndex(x=>x[0]===state);if(state==='pickup')current=2;if(state==='in_transit')current=3;return steps.map((x,i)=>'<div class="rm-track-step '+(i<=current?'done ':'')+(i===current?'current':'')+'"><span class="rm-track-dot">'+(i<current?'✓':i+1)+'</span><span>'+x[1]+'</span>'+(i===current&&current<1?'<i class="rm-track-pulse"><b></b><b></b><b></b></i>':'')+'</div>').join('')}
 async function trackCurrentTrip(){
  const box=$('#trackingBox');if(!box)return;
- const [{data:rides},{data:deliveries}]=await Promise.all([sb.rpc('get_my_ride_trips'),sb.rpc('get_my_deliveries')]);
- const ride=(rides||[]).find(t=>t.driver_id&&['accepted','driver_arriving','in_progress'].includes(t.state));
- const delivery=(deliveries||[]).find(t=>t.courier_id&&['accepted','pickup','in_transit'].includes(t.state));
- const job=ride?{driver:ride.driver_id,destination:ride.dropoff,label:ride.state==='accepted'?'Motorista aceitou a corrida':ride.state==='driver_arriving'?'Motorista a caminho':'Corrida em andamento'}:delivery?{driver:delivery.courier_id,destination:delivery.dropoff,label:delivery.state==='accepted'?'Entregador aceitou':delivery.state==='pickup'?'Coleta realizada':'Entrega a caminho'}:null;
- if(!job){box.style.display='none';if(trackingTimer){clearInterval(trackingTimer);trackingTimer=null}if(window.rmTrackingChannel){sb.removeChannel(window.rmTrackingChannel);window.rmTrackingChannel=null;window.rmTrackingDriver=null}return}
- box.style.display='block';$('#trackingStatus').textContent=job.label+' · atualizando localização...';initTrackingMap();
- if(window.rmTrackingDriver!==job.driver){
-  if(window.rmTrackingChannel)sb.removeChannel(window.rmTrackingChannel);
-  window.rmTrackingDriver=job.driver;
-  window.rmTrackingChannel=sb.channel('rmobil-live-location-'+job.driver)
-   .on('postgres_changes',{event:'*',schema:'public',table:'driver_live_locations',filter:'user_id=eq.'+job.driver},()=>trackCurrentTrip()).subscribe();
- }
- const {data:loc,error}=await sb.from('driver_live_locations').select('latitude,longitude,updated_at,heading').eq('user_id',job.driver).maybeSingle();
- if(error||!loc){$('#trackingStatus').textContent=job.label+' · aguardando localização do profissional.';return}
- const point=[Number(loc.latitude),Number(loc.longitude)];if(!Number.isFinite(point[0])||!Number.isFinite(point[1]))return;
- if(!trackingMap)return;
- if(!trackingDriverMarker)trackingDriverMarker=L.marker(point).addTo(trackingMap).bindPopup('Motorista / entregador');
- else trackingDriverMarker.setLatLng(point);
- if(job.destination?.latitude&&job.destination?.longitude){const dest=[Number(job.destination.latitude),Number(job.destination.longitude)];if(!trackingDestMarker)trackingDestMarker=L.marker(dest).addTo(trackingMap).bindPopup('Destino');else trackingDestMarker.setLatLng(dest);trackingMap.fitBounds(L.latLngBounds([point,dest]),{padding:[25,25],maxZoom:15});try{const rr=await fetch('https://router.project-osrm.org/route/v1/driving/'+point[1]+','+point[0]+';'+dest[1]+','+dest[0]+'?overview=full&geometries=geojson');const jj=await rr.json();if(jj.routes?.length){if(trackingRouteGlow)trackingRouteGlow.remove();if(trackingRouteLayer)trackingRouteLayer.remove();trackingRouteGlow=L.geoJSON(jj.routes[0].geometry,{style:{color:'#090b0e',weight:11,opacity:.95}}).addTo(trackingMap);trackingRouteLayer=L.geoJSON(jj.routes[0].geometry,{style:{color:'#ff8a24',weight:6,opacity:1}}).addTo(trackingMap)}}catch(e){}}else trackingMap.setView(point,15);
- $('#trackingStatus').textContent=job.label+' · última atualização '+new Date(loc.updated_at).toLocaleTimeString('pt-BR');
+ const [{data:rides,error:re},{data:deliveries,error:de}]=await Promise.all([sb.rpc('get_my_ride_trips'),sb.rpc('get_my_deliveries')]);
+ const ride=(rides||[]).find(t=>!['completed','cancelled'].includes(t.state));
+ const delivery=!ride?(deliveries||[]).find(t=>!['delivered','cancelled'].includes(t.state)):null;
+ const trip=ride||delivery;if(!trip){box.style.display='none';if(window.rmTrackingChannel)sb.removeChannel(window.rmTrackingChannel);if(window.rmTrackingLocationChannel)sb.removeChannel(window.rmTrackingLocationChannel);trackingJobKey=null;return}
+ const isDelivery=!!delivery,state=trip.state,driver=trip.driver_id||trip.courier_id;
+ const moving=['in_progress','in_transit'].includes(state),target=moving?trip.dropoff:trip.pickup;
+ const targetPoint=target&&[Number(target.latitude),Number(target.longitude)].every(Number.isFinite)?[Number(target.latitude),Number(target.longitude)]:null;
+ const key=(trip.trip_id||trip.delivery_id||trip.id)+'-'+(driver||'waiting');
+ box.style.display='block';$('#trackingTitle').textContent=isDelivery?'Acompanhe sua entrega':'Acompanhe sua viagem';
+ $('#trackingState').textContent=({requested:'Solicitação enviada',searching:'Procurando motorista',pending:'Solicitação enviada',offered:'Procurando entregador',accepted:isDelivery?'Entregador aceitou':'Motorista aceitou',driver_arriving:'Motorista a caminho',pickup:'Coleta realizada',in_progress:'Viagem em andamento',in_transit:'Entrega a caminho'})[state]||'Atualizando';
+ $('#trackingTimeline').innerHTML=trackingTimeline(state);initTrackingMap();if(!trackingMap)return;
+ if(targetPoint){if(!trackingDestMarker)trackingDestMarker=L.marker(targetPoint).addTo(trackingMap).bindPopup(moving?'Destino':'Seu local de embarque');else trackingDestMarker.setLatLng(targetPoint);if(!driver)trackingMap.setView(targetPoint,15)}
+ if(driver){
+  if(trackingJobKey!==key){if(window.rmTrackingChannel)sb.removeChannel(window.rmTrackingChannel);if(window.rmTrackingLocationChannel)sb.removeChannel(window.rmTrackingLocationChannel);
+   window.rmTrackingChannel=sb.channel('rmobil-trip-'+key).on('postgres_changes',{event:'*',schema:'public',table:isDelivery?'delivery_jobs':'ride_trips'},()=>trackCurrentTrip()).subscribe();
+   window.rmTrackingLocationChannel=sb.channel('rmobil-live-'+driver).on('postgres_changes',{event:'*',schema:'public',table:'driver_live_locations',filter:'user_id=eq.'+driver},()=>refreshTrackingLocation(driver,targetPoint,moving)).subscribe();trackingJobKey=key}
+  const [{data:p},{data:v}]=await Promise.all([sb.from('profiles').select('full_name,phone').eq('id',driver).maybeSingle(),sb.from('driver_vehicle_profiles').select('make,model,color,plate_number').eq('user_id',driver).eq('active',true).maybeSingle()]);
+  $('#trackingDriver').textContent=(p?.full_name||'Profissional RMobil')+(v?' · '+[v.color,v.make,v.model,v.plate_number].filter(Boolean).join(' '):'');
+  await refreshTrackingLocation(driver,targetPoint,moving);
+ }else{$('#trackingDriver').textContent='Buscando profissional disponível';$('#trackingEta').textContent='A estimativa de chegada aparece depois que alguém aceitar.';$('#trackingMapHint').textContent='Seu local de embarque está marcado. A busca continua sendo atualizada.';if(trackingDriverMarker){trackingMap.removeLayer(trackingDriverMarker);trackingDriverMarker=null}if(trackingRouteLayer){trackingRouteLayer.remove();trackingRouteLayer=null}if(trackingRouteGlow){trackingRouteGlow.remove();trackingRouteGlow=null}if(window.rmTrackingLocationChannel)sb.removeChannel(window.rmTrackingLocationChannel);trackingJobKey=key}
+ if(re||de)$('#trackingMapHint').textContent='Atualizando dados da solicitação. Tentaremos novamente.';
+}
+async function refreshTrackingLocation(driver,targetPoint,moving){
+ const {data:loc,error}=await sb.from('driver_live_locations').select('latitude,longitude,updated_at,heading').eq('user_id',driver).maybeSingle();
+ if(error||!loc){$('#trackingEta').textContent='Aguardando sinal GPS do profissional...';return}
+ const point=[Number(loc.latitude),Number(loc.longitude)];if(!point.every(Number.isFinite)||!trackingMap)return;
+ if(!trackingDriverMarker)trackingDriverMarker=L.marker(point).addTo(trackingMap).bindPopup('Localização ao vivo');else trackingDriverMarker.setLatLng(point);
+ if(targetPoint&&Date.now()-trackingRouteAt>12000){trackingRouteAt=Date.now();try{const r=await fetch('https://router.project-osrm.org/route/v1/driving/'+point[1]+','+point[0]+';'+targetPoint[1]+','+targetPoint[0]+'?overview=full&geometries=geojson');if(!r.ok)throw Error();const j=await r.json();if(j.routes?.length){const rt=j.routes[0];$('#trackingEta').textContent='Previsão aproximada: '+Math.max(1,Math.ceil(rt.duration/60))+' min · '+(rt.distance/1000).toFixed(1).replace('.',',')+' km '+(moving?'até o destino':'até você');if(trackingRouteGlow)trackingRouteGlow.remove();if(trackingRouteLayer)trackingRouteLayer.remove();trackingRouteGlow=L.geoJSON(rt.geometry,{style:{color:'#111820',weight:12,opacity:.9}}).addTo(trackingMap);trackingRouteLayer=L.geoJSON(rt.geometry,{style:{color:'#ff641c',weight:6,opacity:1}}).addTo(trackingMap)}}catch(e){$('#trackingEta').textContent='GPS atualizado. Previsão de chegada temporariamente indisponível.'}}
+ if(targetPoint)trackingMap.fitBounds(L.latLngBounds([point,targetPoint]),{padding:[30,30],maxZoom:16});else trackingMap.setView(point,15);
+ $('#trackingMapHint').textContent='Último sinal GPS: '+new Date(loc.updated_at).toLocaleTimeString('pt-BR')+'. A posição depende do GPS, internet e aplicativo aberto pelo profissional.';
 }
 window.changeDeliveryState=async(id,action)=>{const {data,error}=await sb.rpc('advance_delivery_state',{p_delivery_id:id,p_action:action});if(error){toast(error.message);return}toast('Entrega atualizada: '+data);await render();await renderOffers()};
 window.changeRideState=async(id,action)=>{
