@@ -346,33 +346,59 @@ async function fetchWithTimeout(url,parentSignal,headers={}){
 }
 async function searchAddresses(query,signal){
  const q=query+', Juiz de Fora, Minas Gerais, Brasil';
- let photonError=null;
+ const numberMatch=query.match(/(?:^|\\s)(\\d+[A-Za-z]?)\\s*$/);
+ const requestedNumber=numberMatch?numberMatch[1]:null;
+ const results=[];
+ let photonError=null,nominatimError=null;
+ // Photon: busca principal. Quando o usuário informa número, não descarta resultados
+ // antes de consultar também o endereço detalhado do OpenStreetMap.
  try{
-  const url='https://photon.komoot.io/api/?limit=6&lang=pt&q='+encodeURIComponent(q);
+  const url='https://photon.komoot.io/api/?limit=8&lang=pt&q='+encodeURIComponent(q);
   const data=await fetchWithTimeout(url,signal,{'Accept':'application/json'});
   if(!data||!Array.isArray(data.features))throw new Error('Resposta Photon inválida');
-  const items=data.features.map(feature=>{
+  data.features.forEach(feature=>{
    const p=feature.properties||{},coords=feature.geometry&&feature.geometry.coordinates;
-   if(!Array.isArray(coords)||coords.length<2||!Number.isFinite(Number(coords[0]))||!Number.isFinite(Number(coords[1])))return null;
-   const label=[p.name,p.street,p.housenumber,p.district||p.suburb,p.city||p.town||p.village,p.state].filter(Boolean).join(', ');
-   return label?{label,lat:Number(coords[1]),lon:Number(coords[0])}:null;
-  }).filter(Boolean);
-  if(items.length)return items;
+   if(!Array.isArray(coords)||coords.length<2||!Number.isFinite(Number(coords[0]))||!Number.isFinite(Number(coords[1])))return;
+   const house=p.housenumber||p.house_number||'';
+   const base=[p.name,p.street,house,p.district||p.suburb,p.city||p.town||p.village,p.state].filter(Boolean).join(', ');
+   if(!base)return;
+   const exact=!!requestedNumber&&String(house).toLocaleLowerCase('pt-BR')===requestedNumber.toLocaleLowerCase('pt-BR');
+   results.push({label:base,lat:Number(coords[1]),lon:Number(coords[0]),exactNumber:exact,approximate:false});
+  });
  }catch(error){if(signal.aborted)throw error;photonError=error}
- // Serviço alternativo: Nominatim/OSM, usado apenas se Photon falhar ou não encontrar resultados.
+ // Consulta Nominatim também quando há número: o Photon pode retornar só a rua.
  try{
-  const url='https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&countrycodes=br&q='+encodeURIComponent(q);
+  const url='https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=8&countrycodes=br&q='+encodeURIComponent(q);
   const data=await fetchWithTimeout(url,signal,{'Accept':'application/json','Accept-Language':'pt-BR'});
   if(!Array.isArray(data))throw new Error('Resposta alternativa inválida');
-  return data.map(item=>{
-   const a=item.address||{},label=item.display_name||[a.road,a.house_number,a.suburb||a.neighbourhood,a.city||a.town||a.village,a.state].filter(Boolean).join(', ');
+  data.forEach(item=>{
+   const a=item.address||{},house=a.house_number||'';
+   const label=item.display_name||[a.road,house,a.suburb||a.neighbourhood,a.city||a.town||a.village,a.state].filter(Boolean).join(', ');
    const lat=Number(item.lat),lon=Number(item.lon);
-   return label&&Number.isFinite(lat)&&Number.isFinite(lon)?{label,lat,lon}:null;
-  }).filter(Boolean);
- }catch(error){
-  if(signal.aborted)throw error;
-  throw new Error('Photon e busca alternativa indisponíveis: '+(error.message||photonError?.message||'falha de rede'));
+   if(!label||!Number.isFinite(lat)||!Number.isFinite(lon))return;
+   const exact=!!requestedNumber&&String(house).toLocaleLowerCase('pt-BR')===requestedNumber.toLocaleLowerCase('pt-BR');
+   results.push({label,lat,lon,exactNumber:exact,approximate:false});
+  });
+ }catch(error){if(signal.aborted)throw error;nominatimError=error}
+ // Deduplica, prioriza o número exato. Se os mapas não cadastrarem o número,
+ // mantém a rua como referência, mas deixa explícito que o ponto é aproximado.
+ const unique=new Map();
+ results.forEach(item=>{
+  const key=item.lat.toFixed(5)+','+item.lon.toFixed(5);
+  const old=unique.get(key);
+  if(!old||item.exactNumber)unique.set(key,item);
+ });
+ let items=[...unique.values()].sort((a,b)=>Number(b.exactNumber)-Number(a.exactNumber));
+ if(requestedNumber){
+  items=items.map(item=>{
+   if(item.exactNumber)return item;
+   const streetLabel=item.label+', nº '+requestedNumber+' (ponto aproximado da rua)';
+   return {...item,label:streetLabel,approximate:true};
+  });
  }
+ if(items.length)return items.slice(0,8);
+ if(photonError&&nominatimError)throw new Error('Serviços de endereço indisponíveis');
+ return [];
 }
 async function suggest(inputId,boxId,setter){
  const input=$(inputId),box=$(boxId);let timer=null,controller=null,requestId=0;
