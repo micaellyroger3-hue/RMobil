@@ -198,3 +198,24 @@ html,body{font-family:Inter,"SF Pro Display",system-ui,-apple-system,"Segoe UI",
  .rm-booking-card .mode .mode-name{font-size:13px!important}
  .rm-booking-card .mode small{font-size:8px!important}
 }
+
+
+/* RMobil vehicle artwork — larger, detailed illustrations, not emoji-like pictograms */
+.rm-booking-card .mode .ico{
+ width:100%!important;height:62px!important;display:flex!important;
+ align-items:center!important;justify-content:center!important;margin:0!important;
+ color:inherit!important;
+}
+.rm-booking-card .mode .ico svg.vehicle-art{
+ display:block!important;width:100%!important;max-width:148px!important;height:62px!important;
+ overflow:visible!important;filter:drop-shadow(0 3px 2px #17202a18)!important;
+}
+.rm-booking-card .mode.sel .ico svg.vehicle-art{filter:drop-shadow(0 4px 3px #d94b0b25)!important}
+.rm-booking-card .mode{min-height:124px!important;gap:4px!important}
+.rm-booking-card .mode-name{font-size:14px!important;font-weight:900!important}
+.rm-booking-card .mode small{font-size:9px!important}
+@media(max-width:390px){
+ .rm-booking-card .mode{min-height:114px!important}
+ .rm-booking-card .mode .ico{height:56px!important}
+ .rm-booking-card .mode .ico svg.vehicle-art{height:56px!important}
+}
