@@ -105,7 +105,18 @@ O código atual envia `estimated_fare` e `payment_method` diretamente pelo clien
 
 **Estado:** identificado por inspeção de política, constraints e código frontend; ainda não corrigido. Não foi executada alteração no banco de produção.
 
-## 10. Critério de aprovação
+## 10. Execução sem custos adicionais até fevereiro
+
+- [ ] Não criar branches pagas do Supabase nem habilitar serviços com cobrança sem aprovação explícita.
+- [ ] Não executar migrações no banco principal como substituto de ambiente de testes.
+- [ ] Usar a prévia já existente e contas de teste autorizadas; não inserir dados reais de passageiros.
+- [ ] Tratar o preço do navegador como estimativa preliminar, nunca como tarifa comercial garantida.
+- [ ] Não afirmar que cartão, carteira, cobrança digital ou repasse estão disponíveis até a integração real e a conciliação passarem em testes.
+- [ ] Antes de qualquer mudança de banco, exportar backup verificável, guardar SQL de reversão e validar o impacto das políticas RLS.
+
+A prévia de tarifa foi atualizada para explicar que o cálculo atual é fixo por quilometragem e não considera combustível em tempo real, trânsito, demanda ou deslocamento do profissional. Isso melhora a transparência, mas não corrige a validação financeira no servidor.
+
+## 11. Critério de aprovação
 
 A homologação só é aprovada quando todos os testes críticos de cadastro, autorização, corrida, entrega, isolamento de dados e estados do servidor passarem em dois aparelhos. Pagamentos digitais, PIN, push em segundo plano, tarifas comerciais e offline transacional continuam bloqueadores de lançamento até implementação e testes específicos.
 
