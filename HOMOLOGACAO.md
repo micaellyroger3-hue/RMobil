@@ -141,3 +141,36 @@ A homologação só é aprovada quando todos os testes críticos de cadastro, au
 - Notificações push em segundo plano.
 - Suporte, termos, privacidade/LGPD, seguro e processos operacionais.
 - Auditoria das políticas RLS e funções SECURITY DEFINER; os alertas devem ser avaliados individualmente, sem remover proteções necessárias.
+
+## 13. Inspeção complementar da gravação financeira — 27/12/2026
+
+A inspeção somente de leitura do schema e das políticas confirmou os seguintes pontos no projeto conectado:
+
+- A tabela `ride_trips` não possui trigger de INSERT instalado.
+- A política `ride_trips_customer_create` verifica apenas `customer_id = auth.uid()`, `driver_id IS NULL` e `state = 'requested'`. Ela não valida `estimated_fare`, `driver_earning`, `platform_earning`, `payment_method` ou `payment_state`.
+- Os três campos financeiros (`estimated_fare`, `driver_earning`, `platform_earning`) são obrigatórios no banco; portanto, simplesmente omitir os valores no frontend não é uma correção compatível com o schema atual.
+- A função `dispatch_ride` cria ofertas usando o valor de `estimated_fare` gravado e calcula o ganho da oferta como 80% desse valor. Logo, a tarifa adulterada pode contaminar também o valor apresentado ao motorista.
+- A tabela tarifária atual do frontend usa referências fixas: Carro R$ 7,00 + R$ 2,20/km (mínimo R$ 7,00) e Moto R$ 4,00 + R$ 1,20/km (mínimo R$ 4,00). São parâmetros preliminares de interface, não uma tabela comercial aprovada.
+- A verificação de status do commit `a20aa1cc1746a05758981537fda88636ff0eba4e` retornou Vercel **success**. Isso confirma a etapa de build/deploy reportada pelo provedor, não a homologação funcional nem a correção de segurança no banco.
+
+### Próxima correção técnica proposta (ainda não aplicada)
+
+Preparar uma migração revisável que, no servidor e dentro da mesma transação de INSERT:
+
+1. aceite somente modalidades e meios de pagamento previstos no fluxo atual;
+2. rejeite explicitamente `wallet` enquanto a carteira não estiver implementada;
+3. calcule novamente a tarifa a partir de `ride_type` e `distance_meters`, ignorando o preço enviado pelo navegador;
+4. derive `driver_earning` e `platform_earning` no servidor, com regra de comissão explícita e consistente com o despacho;
+5. force `payment_state='pending'` para qualquer solicitação criada pelo cliente;
+6. preserve o acesso de leitura e os fluxos existentes de despacho/aceite.
+
+Antes de aplicar essa migração será necessário obter backup verificável, conferir as constraints e permissões completas, validar o comportamento de entregas separadamente e preparar SQL de reversão. O projeto não tem branch de desenvolvimento disponível nesta conexão. **Nenhuma alteração de banco foi feita nesta inspeção.**
+
+### Testes negativos obrigatórios após a implementação em ambiente isolado
+
+- Tentar inserir preço zero, negativo e excessivo: o servidor deve recalcular ou rejeitar conforme regra documentada.
+- Tentar enviar `payment_state='paid'`: o registro deve permanecer `pending` ou a tentativa deve ser rejeitada.
+- Tentar `payment_method='wallet'`: deve ser rejeitado enquanto a carteira não existir.
+- Tentar adulterar `driver_earning` e `platform_earning`: o servidor deve sobrescrever os valores ou rejeitar a operação.
+- Confirmar que Carro e Moto legítimos continuam gerando ofertas e que o valor líquido exibido ao profissional corresponde ao valor calculado pelo servidor.
+- Confirmar que cliente não consegue alterar campos financeiros após a criação.
