@@ -193,3 +193,10 @@ A alteração evita solicitações acidentais com distância/tarifa inválidas e
 - [x] A trava é liberada em sucesso, retorno antecipado ou exceção, e o botão volta a refletir o estado da conexão.
 - [ ] Testar toque repetido rápido em Android e rede lenta, confirmando que apenas uma solicitação é criada.
 - [ ] Implementar idempotência no servidor/RPC. A trava no navegador reduz duplicidade acidental, mas não impede repetição por outro dispositivo, aba ou requisição manipulada.
+
+## 16. Estado do botão durante mudanças de conexão — 27/12/2026
+
+- [x] A rotina `updateConnectionState()` agora respeita a trava `tripRequestInProgress` antes de atualizar o botão.
+- [x] Eventos de rede (online/offline) durante o envio não reabilitam o botão nem substituem o estado visual de envio.
+- [ ] Homologar em Android com alternância Wi-Fi/dados móveis durante o envio e simular resposta lenta/erro de rede.
+- [ ] Confirmar que o servidor registra no máximo uma solicitação quando houver repetição de requisição; proteção do navegador não substitui idempotência server-side.
