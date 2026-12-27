@@ -185,3 +185,11 @@ Antes de aplicar essa migração será necessário obter backup verificável, co
 - [ ] Implementar validação financeira autoritativa no banco/RPC antes de lançamento. O navegador ainda envia `estimated_fare` e `payment_state`; portanto, não considerar resolvida a vulnerabilidade de manipulação financeira.
 
 A alteração evita solicitações acidentais com distância/tarifa inválidas e não altera banco, RLS, autenticação, cobrança ou repasse.
+
+## 15. Proteção contra toque duplo e solicitações duplicadas — 27/12/2026
+
+- [x] A função de solicitação usa trava local para impedir duas submissões simultâneas pelo mesmo navegador.
+- [x] O botão fica desabilitado e mostra estado de envio durante a operação.
+- [x] A trava é liberada em sucesso, retorno antecipado ou exceção, e o botão volta a refletir o estado da conexão.
+- [ ] Testar toque repetido rápido em Android e rede lenta, confirmando que apenas uma solicitação é criada.
+- [ ] Implementar idempotência no servidor/RPC. A trava no navegador reduz duplicidade acidental, mas não impede repetição por outro dispositivo, aba ou requisição manipulada.
