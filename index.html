@@ -729,4 +729,7 @@ $('#shopSearchButton').onclick=()=>{const q=$('#shopSearchTerm').value.trim();if
 $('#shopSearchTerm').addEventListener('keydown',e=>{if(e.key==='Enter')$('#shopSearchButton').click()}); 
 $('#saveAffiliateLinks').onclick=()=>{const links={};for(const key of Object.keys(shopBase)){const value=$('#affiliate-'+key).value.trim();if(value&&!validShopLink(key,value)){toast('Confira o link de '+key+'. Use um endereço HTTPS oficial da plataforma.');return}if(value)links[key]=value}localStorage.setItem('rmobilAffiliateLinks',JSON.stringify(links));renderShopPanel();toast('Links salvos neste aparelho.')};
 
+
+const signupShortcut=new URLSearchParams(window.location.search).get('cadastro');
+if(signupShortcut){const roleMap={cliente:'customer',motorista:'driver',dono:'owner'};if(roleMap[signupShortcut]){$('#accountType').value=roleMap[signupShortcut];showScreen('account')}}
 </script></body></html>
