@@ -234,3 +234,38 @@ A RPC `create_delivery_job` valida apenas que o total informado pelo cliente est
 - [ ] Não aplicar alterações no banco principal sem backup verificável, plano de reversão e ambiente isolado de homologação.
 
 **Estado desta etapa:** auditoria concluída; nenhuma tabela, política, função, permissão ou dado foi alterado no Supabase de produção. A interface não foi alterada para simular PIN. O fluxo atual registra estados, mas a confirmação por PIN e a validação tarifária server-side continuam pendentes e bloqueiam o lançamento.
+
+## 19. Preparação da implementação de PIN e tarifa autoritativa — 27/12/2026
+
+Nova inspeção de leitura identificou detalhes que alteram a preparação da correção:
+
+### Segurança e acesso às entregas
+- A tabela `delivery_jobs` guarda endereços, participantes, estados e valores, mas não tem campos de PIN, hash, expiração ou tentativas.
+- As políticas RLS atualmente listadas são SELECT para solicitante, entregador atribuído, ofertas próprias e eventos dos participantes. Não há política INSERT/UPDATE direta para clientes nestas tabelas; as alterações operacionais passam pelas RPCs SECURITY DEFINER.
+- `advance_delivery_state(uuid,text)` valida solicitante/entregador e estado, mas aceita `pickup`, `start` e `complete` sem segredo de confirmação.
+- A correção deve preservar as RPCs e as políticas de leitura existentes, adicionando validação transacional às transições. Não criar escrita direta via cliente.
+
+### Tarifa
+- Existe a tabela `pricing_rules` com base, metros incluídos, preço por km, mínimo, cidade e janela de validade.
+- A tabela está vazia no banco consultado. Portanto, ainda não há uma regra ativa/versionada para a tarifa de entregas que o servidor possa usar.
+- A RPC `create_delivery_job(jsonb,jsonb,text,integer,numeric)` aceita `p_quoted_total` entre R$ 5 e R$ 1.000 e divide o valor 80/20. Ela não consulta `pricing_rules` nem calcula a tarifa pela distância.
+- **Não ativar recálculo obrigatório enquanto a tabela estiver vazia**, para não bloquear todas as novas entregas. Primeiro cadastrar e aprovar parâmetros comerciais no painel/admin e homologar o cálculo com trajetos reais; depois tornar o servidor autoritativo.
+
+### Desenho obrigatório antes da migração
+1. Criar PIN aleatório de uso único, armazenando apenas hash forte e metadados de expiração/tentativas; nunca gravar PIN em texto puro, em eventos ou logs.
+2. PIN de coleta: disponibilizado ao remetente após a criação e exigido na transição `accepted -> pickup`.
+3. PIN de recebimento: disponibilizado ao destinatário por canal confirmado (SMS/WhatsApp ou entrega presencial pelo remetente) e exigido em `in_transit -> delivered`. Não presumir integração de mensagens ativa.
+4. A exigência adicional após 18:00 deve usar horário do servidor e fuso `America/Sao_Paulo`; antes desse horário o código pode ser opcional conforme configuração, mas nunca permitir concluir uma entrega exigida sem validar o código.
+5. Limitar tentativas por entrega e invalidar o PIN após uso, expiração ou excesso de tentativas; bloquear e registrar tentativas sem armazenar o segredo.
+6. A validação do PIN, mudança de estado, timestamps e evento de auditoria devem ocorrer na mesma transação com `SELECT ... FOR UPDATE`, evitando duas confirmações simultâneas.
+7. Antes de ativar tarifas no servidor, cadastrar regras para modalidade/cidade com início/fim de vigência, distância incluída, preço por km e mínimo. Calcular no servidor a partir de distância confiável e derivar os ganhos do entregador e da plataforma com comissão configurável/versionada.
+
+### Bloqueios de lançamento
+- [ ] Aprovar tabela comercial de tarifas e preencher `pricing_rules` em ambiente isolado.
+- [ ] Definir como o destinatário recebe o PIN sem expor o código ao entregador antes da entrega.
+- [ ] Criar migração revisável, backup verificável e plano de reversão.
+- [ ] Homologar fluxo normal antes das 18h e fluxo com PIN obrigatório após as 18h, incluindo fuso horário, expiração, repetição e concorrência.
+- [ ] Testar tarifa por distâncias curtas/longas, diferentes cidades e mudança de vigência.
+- [ ] Não aplicar no banco principal sem backup, ambiente isolado e aprovação dos parâmetros.
+
+**Estado desta rodada:** somente leitura no Supabase e documentação no GitHub. Nenhum dado, política, função ou tabela do banco foi alterado. Não há integração de SMS/WhatsApp presumida nem tarifa comercial inventada.
