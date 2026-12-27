@@ -200,3 +200,11 @@ A alteração evita solicitações acidentais com distância/tarifa inválidas e
 - [x] Eventos de rede (online/offline) durante o envio não reabilitam o botão nem substituem o estado visual de envio.
 - [ ] Homologar em Android com alternância Wi-Fi/dados móveis durante o envio e simular resposta lenta/erro de rede.
 - [ ] Confirmar que o servidor registra no máximo uma solicitação quando houver repetição de requisição; proteção do navegador não substitui idempotência server-side.
+
+## 17. Compatibilidade das formas de pagamento na solicitação de corrida — 27/12/2026
+
+- [x] Corrigido o mapeamento das opções visíveis no seletor para os valores aceitos pelo schema atual: dinheiro `cash`, Pix `pix`, crédito na maquininha `card`, débito na maquininha `card`.
+- [x] Cartão salvo no app e carteira RMobil permanecem desabilitados e não são apresentados como cobranças disponíveis.
+- [ ] Homologar no Android as três opções ativas (dinheiro, Pix e cartão na maquininha) com uma solicitação de teste por opção.
+- [ ] Confirmar com motorista e passageiro que crédito/débito são acertados diretamente na maquininha, pois não existe captura pelo aplicativo.
+- [ ] Entrega segue fluxo próprio via RPC `create_delivery_job`; validar suas regras e meios de acerto separadamente.
