@@ -174,3 +174,14 @@ Antes de aplicar essa migração será necessário obter backup verificável, co
 - Tentar adulterar `driver_earning` e `platform_earning`: o servidor deve sobrescrever os valores ou rejeitar a operação.
 - Confirmar que Carro e Moto legítimos continuam gerando ofertas e que o valor líquido exibido ao profissional corresponde ao valor calculado pelo servidor.
 - Confirmar que cliente não consegue alterar campos financeiros após a criação.
+
+## 14. Validações preventivas no formulário de corrida — 27/12/2026
+
+- [x] A solicitação de corrida exige distância de rota numérica, finita e maior que zero.
+- [x] A prévia/solicitação é interrompida se a estimativa não for numérica, finita ou positiva.
+- [x] A forma de pagamento é validada por lista permitida no formulário: `cash`, `pix` ou `card`.
+- [x] O código deixa explícito que essas verificações são apenas de interface e não substituem validação server-side.
+- [ ] Repetir testes com rotas reais no Android e confirmar que Carro/Moto continuam solicitando normalmente.
+- [ ] Implementar validação financeira autoritativa no banco/RPC antes de lançamento. O navegador ainda envia `estimated_fare` e `payment_state`; portanto, não considerar resolvida a vulnerabilidade de manipulação financeira.
+
+A alteração evita solicitações acidentais com distância/tarifa inválidas e não altera banco, RLS, autenticação, cobrança ou repasse.
