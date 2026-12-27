@@ -71,9 +71,12 @@ A fórmula atual é uma estimativa fixa por modalidade e quilometragem. Ainda n�
 
 - [ ] Instalar o PWA no Android e confirmar ícone e abertura em tela cheia.
 - [ ] Abrir o app online ao menos uma vez e depois testar carregamento do shell sem internet.
-- [ ] Confirmar mensagem clara quando mapa, geocodificação, rota, login ou despacho estiverem indisponíveis.
+- [ ] Confirmar que o aviso de conexão informa que login, mapas, rotas, ofertas e novas solicitações dependem de internet.
+- [ ] Confirmar que o botão de solicitação fica desabilitado offline e que a função também bloqueia a tentativa.
+- [ ] Confirmar que o service worker não armazena respostas de autenticação, banco, pagamentos, despacho, mapas ou APIs de terceiros.
 - [ ] Confirmar que nenhuma corrida, entrega ou cobrança é declarada concluída offline.
 - [ ] Restaurar a internet e verificar que o usuário pode atualizar a tela e consultar o estado real do servidor.
+- [ ] Lembrar: modo offline nesta versão significa apenas abertura do shell em cache; não significa operação offline nem sincronização posterior.
 
 ## 8. Critério de aprovação
 
