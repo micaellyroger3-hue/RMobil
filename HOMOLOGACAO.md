@@ -89,7 +89,23 @@ A leitura dos alertas do projeto conectado retornou verificações de segurança
 
 A auditoria foi somente de leitura. Nenhuma política, função, configuração de Auth ou tabela foi alterada no banco de produção. O projeto não possui branch de banco disponível nesta conexão; portanto, não executar migrações experimentais diretamente nele.
 
-## 9. Critério de aprovação
+## 9. Bloqueador crítico encontrado na auditoria de autorização de viagens
+
+A política atual de INSERT em `ride_trips` valida que o usuário autenticado é o cliente, que não atribui motorista e que inicia em `requested`. Ela não restringe os demais campos financeiros enviados pelo navegador.
+
+O código atual envia `estimated_fare` e `payment_method` diretamente pelo cliente. No banco, as constraints permitem `payment_state='paid'` e `payment_method='wallet'`. Portanto, um cliente tecnicamente malicioso poderia tentar gravar uma corrida com preço manipulado ou estado de pagamento falso, mesmo que a interface normal envie `pending`.
+
+**Correção necessária antes de liberar cadastro público:**
+- [ ] Criar função/trigger transacional no servidor para recalcular tarifa a partir de distância e modalidade usando a tabela tarifária oficial, nunca confiar no valor do navegador.
+- [ ] Forçar `payment_state='pending'` em toda solicitação comum; somente webhook autenticado do provedor pode marcar `paid`.
+- [ ] Rejeitar `wallet` enquanto a carteira não existir e estiver conciliada.
+- [ ] Calcular ganho do motorista e comissão no servidor, sem aceitar valores financeiros do cliente.
+- [ ] Restringir INSERT/UPDATE nas colunas financeiras ou substituir o INSERT direto por RPC validada.
+- [ ] Testar com cliente autenticado tentando enviar `payment_state='paid'`, `payment_method='wallet'` e preço adulterado; todas as tentativas devem ser rejeitadas ou normalizadas no servidor.
+
+**Estado:** identificado por inspeção de política, constraints e código frontend; ainda não corrigido. Não foi executada alteração no banco de produção.
+
+## 10. Critério de aprovação
 
 A homologação só é aprovada quando todos os testes críticos de cadastro, autorização, corrida, entrega, isolamento de dados e estados do servidor passarem em dois aparelhos. Pagamentos digitais, PIN, push em segundo plano, tarifas comerciais e offline transacional continuam bloqueadores de lançamento até implementação e testes específicos.
 
