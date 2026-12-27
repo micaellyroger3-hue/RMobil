@@ -153,6 +153,61 @@ main{padding:0 12px}#home{padding-top:0}
 #shopping{padding:18px 13px 28px}.rm-shop-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 16px;margin:0 0 14px;border:1px solid #60351f;border-radius:21px;background:linear-gradient(135deg,#3a2117,#1c1e21 75%)}.rm-shop-head h1{font-size:24px;line-height:1.08;letter-spacing:-.9px;margin:7px 0}.rm-shop-head p{font-size:11px;line-height:1.5;color:#c2c4c7;margin:0;max-width:275px}.rm-shop-bag{width:54px;height:54px;flex:0 0 54px;display:grid;place-items:center;border-radius:17px;background:#ff641c;font-size:26px}
 .rm-shop-search{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px;background:#f8f8f9;border-radius:15px;margin-bottom:22px;color:#222}.rm-shop-search>span{font-size:21px;text-align:center;color:#777}.rm-shop-search input{min-width:0;height:40px;padding:0 6px;border:0!important;background:transparent!important;color:#222!important;font-size:12px}.rm-shop-search select{grid-column:2;grid-row:2;height:34px;padding:0 8px;border:1px solid #e4e5e8;background:#fff;color:#292d33;font-size:10px}.rm-shop-search button{grid-column:3;grid-row:1 / span 2;height:100%;min-height:42px;border:0;border-radius:11px;background:#ff641c;color:#fff;padding:0 13px;font-size:11px;font-weight:850}
 .rm-market-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}.rm-market-card{min-width:0;padding:13px;border:1px solid #34373c;border-radius:17px;background:#1b1d20}.rm-market-brand{display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:35px}.rm-market-brand b{font-size:17px;letter-spacing:-.6px;color:#f7f7f5}.rm-market-brand b strong{color:#ffcf4a}.rm-market-brand span{font-size:21px}.rm-market-card p{font-size:10px;line-height:1.45;color:#aeb2b8;min-height:43px;margin:8px 0}.rm-market-card>button{width:100%;padding:10px 7px;border:0;border-radius:10px;background:#ff641c;color:#fff;font-size:10px;font-weight:850}.rm-market-card>button b{float:right}.rm-market-card .rm-market-aff{margin-top:6px;background:#2a2d32;border:1px solid #41454c;color:#e7e8e9}.rm-market-card label{font-size:9px;margin:11px 0 5px;color:#b6bac0}.rm-market-card input{height:36px;padding:0 9px;font-size:9px;border-radius:9px;background:#111315}.rm-save-links{width:100%;padding:14px;border:0;border-radius:13px;background:linear-gradient(100deg,#ff762e,#f04b08);color:#fff;font-size:12px;font-weight:900}.rm-shop-disclaimer{font-size:9px;line-height:1.55;color:#999fa7;margin:10px 2px 22px}.rm-shop-categories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:20px}.rm-shop-categories button{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:12px 10px;min-height:82px;border:1px solid #34373c;border-radius:14px;background:#1b1d20;color:#f7f7f5;text-align:left}.rm-shop-categories i{font-style:normal;font-size:21px}.rm-shop-categories b{font-size:10px}.rm-shop-stats{display:grid;grid-template-columns:1fr 1fr;gap:9px}.rm-shop-stats>div{padding:14px;border:1px solid #383b40;border-radius:14px;background:#24272b}.rm-shop-stats b{display:block;font-size:21px;color:#ff7840}.rm-shop-stats span{font-size:9px;color:#b3b7bd}@media(max-width:370px){.rm-module-grid{gap:6px}.rm-module-tile{padding:9px 7px}.rm-market-grid{gap:7px}.rm-market-card{padding:10px}.rm-shop-categories{gap:6px}}
+
+/* RMobil visual direction — dark graphite, vivid orange, traffic-map styling */
+:root{--bg:#101216;--panel:#1a1d22;--panel2:#23272e;--ink:#f7f7f5;--muted:#a2a6ad;--line:#343941;--accent:#ff641c;--accent2:#ff8a24;--green:#4bd39a;color-scheme:dark}
+body{background:#101216;color:#f7f7f5}
+.app{background:#101216}
+header{background:linear-gradient(145deg,#21170f 0%,#14171b 52%,#101216 100%);border-bottom:1px solid #56301e;padding-top:calc(17px + env(safe-area-inset-top))}
+.brand{letter-spacing:-1.2px}.brand span{color:#ff641c}
+.city{background:#252a31;border:1px solid #373d46;color:#d6d8db}
+.card{background:linear-gradient(150deg,#202329,#191c21);border:1px solid #343941;border-radius:21px;box-shadow:0 12px 32px #0005}
+.eyebrow,.rm-shop-kicker,.rm-shop-section-title span,.rm-module-heading span{color:#ff8545}
+.primary{background:linear-gradient(105deg,#ff7a24,#f04b08);color:#fff;box-shadow:0 8px 24px #f45b1833}
+.secondary{background:#252a31;border:1px solid #414750;color:#f2f2f0}
+input,select{background:#13161a;border-color:#343a43;color:#f7f7f5}
+input:focus,select:focus{border-color:#ff641c;box-shadow:0 0 0 3px #ff641c20}
+.mode{background:#20242a;border-color:#363c45}.mode.sel{background:#39251b;border-color:#ff641c;color:#ffd0b5}
+.mode small{color:#aeb2b8}
+.rm-map-card{padding:9px!important;background:#15191e!important;border-color:#343a42!important;overflow:hidden}
+.rm-map-top{background:transparent}
+.map{height:365px;min-height:310px;border-radius:15px;background:#1b2026;filter:saturate(.78) contrast(1.05)}
+.map .leaflet-tile{filter:brightness(.72) saturate(.65) contrast(1.08)}
+.map .leaflet-control-zoom a{background:#20252b;color:#fff;border-color:#454b54}
+.map .leaflet-control-attribution{background:#14181dcc;color:#b8bdc4}
+.rm-map-bottom{display:flex;justify-content:space-between;gap:8px;margin:10px 3px 4px;font-size:10px;color:#b8bec6}
+.rm-map-bottom span:first-child{color:#ff9a5c;font-weight:800}
+.mapnote,.map-status{color:#aab0b8;font-size:10px;padding:0 3px}
+.rm-booking-card{margin-top:13px}
+.rm-booking-title{font-size:25px!important;letter-spacing:-.9px;margin:6px 0 15px!important}
+.fieldicon.origin:before{color:#52d49b}.fieldicon.dest:before{color:#ff641c}
+.suggestions{background:#20242a;border:1px solid #424852;border-radius:12px;overflow:hidden}
+.suggestion{background:#20242a;border-color:#363d46;color:#f5f5f4}
+.rm-promo{background:linear-gradient(105deg,#f35b14,#ff8a2a);border-radius:15px;color:white}
+.rm-promo span,.rm-promo b{color:white}
+.rm-trip-preview{background:#20252b;border:1px solid #3b424b;border-radius:16px}
+.rm-preview-kicker{color:#ff8545}
+.rm-preview-icon{background:#39251b;color:#ff8545}
+.rm-module-tile{background:#1c2025;border-color:#343a42}
+.rm-module-tile i{background:#352219}
+.rm-home-promo{background:linear-gradient(110deg,#382116,#1b1f24);border-color:#63361f}
+.bottom{background:#111419ee;border-top:1px solid #303640;backdrop-filter:blur(18px);padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+.bottom button{color:#9da4ad}.bottom button.active{color:#ff8545}
+#driver .card,#safety .card{background:linear-gradient(150deg,#202329,#191c21);border-color:#343941}
+#driver h2,#safety h2{letter-spacing:-.35px}
+#driver .switch{background:#39251b;border:1px solid #ff641c;color:#ffad7e;border-radius:12px;padding:10px 13px;font-weight:850}
+#driver .triptop{background:#242930;border-radius:15px;padding:12px}
+#driverStatus{padding:9px 11px;background:#15191e;border-radius:11px}
+#safety .safety-actions a,#safety .safety-actions button{background:#252a31;border:1px solid #414750;border-radius:13px;color:#f7f7f5;padding:14px;text-decoration:none;font-weight:750}
+#safety .safety-actions a:first-child{background:linear-gradient(100deg,#b9231e,#e13b2e);border-color:#ed5145}
+#shopping .rm-shop-head{background:linear-gradient(130deg,#3b2116,#171b20);border-color:#60351f}
+.rm-market-card,.rm-shop-categories button{background:#1b1f24;border-color:#353c45}
+.rm-market-card>button{background:#f45b14}
+.rm-market-card .rm-market-aff{background:#292e35;border-color:#414750}
+.rm-shop-search{background:#f5f5f4}
+.rm-save-links{background:linear-gradient(100deg,#ff762e,#ed4d0b)}
+@media(max-width:390px){.map{height:320px}.rm-map-bottom{font-size:9px}.rm-booking-title{font-size:23px!important}}
+
 </style><link rel="stylesheet" href="./rmobil-premium.css?v=20261225-3"></head><body><div class="app">
 <header class="rm-header"><div class="top"><div class="brand">R<span>M</span>obil</div><div class="city">📍 JUIZ DE FORA, MG</div></div><p>Mobilidade do seu jeito.</p></header>
 <main>
@@ -269,7 +324,7 @@ async function render(){
  await trackCurrentTrip();
 }
 let trackingMap=null,trackingDriverMarker=null,trackingDestMarker=null,trackingRouteLayer=null,trackingRouteGlow=null,trackingJobKey=null,trackingRouteAt=0;
-function initTrackingMap(){const el=$('#trackingMap');if(!el||!window.L)return;if(!trackingMap){trackingMap=L.map(el,{zoomControl:false,zoomAnimation:false,fadeAnimation:false}).setView([-21.7642,-43.3503],14);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,maxNativeZoom:19,detectRetina:true,updateWhenIdle:true,updateWhenZooming:false,keepBuffer:3,subdomains:'abc',attribution:'© OpenStreetMap contributors'}).addTo(trackingMap);L.control.zoom({position:'bottomright'}).addTo(trackingMap)}setTimeout(()=>trackingMap.invalidateSize(),150)}
+function initTrackingMap(){const el=$('#trackingMap');if(!el||!window.L)return;if(!trackingMap){trackingMap=L.map(el,{zoomControl:false,zoomAnimation:false,fadeAnimation:false}).setView([-21.7642,-43.3503],14);L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:19,maxNativeZoom:19,detectRetina:true,updateWhenIdle:true,updateWhenZooming:false,keepBuffer:3,subdomains:'abcd',attribution:'© OpenStreetMap contributors © CARTO'}).addTo(trackingMap);L.control.zoom({position:'bottomright'}).addTo(trackingMap)}setTimeout(()=>trackingMap.invalidateSize(),150)}
 function trackingTimeline(state){const steps=[['searching','Procurando profissional'],['accepted','Profissional encontrado'],['driver_arriving','A caminho'],['in_progress','Viagem em andamento']];let current=state==='requested'||state==='pending'||state==='offered'?0:steps.findIndex(x=>x[0]===state);if(state==='pickup')current=2;if(state==='in_transit')current=3;return steps.map((x,i)=>'<div class="rm-track-step '+(i<=current?'done ':'')+(i===current?'current':'')+'"><span class="rm-track-dot">'+(i<current?'✓':i+1)+'</span><span>'+x[1]+'</span>'+(i===current&&current<1?'<i class="rm-track-pulse"><b></b><b></b><b></b></i>':'')+'</div>').join('')}
 async function trackCurrentTrip(){
  const box=$('#trackingBox');if(!box)return;
@@ -603,7 +658,7 @@ function initMainMap(){
  if(!map){
   map=L.map(el,{zoomControl:false,preferCanvas:true,scrollWheelZoom:false,zoomAnimation:false,fadeAnimation:false}).setView([-21.7642,-43.3503],14);
   L.control.zoom({position:'bottomright'}).addTo(map);
-  const tiles=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,maxNativeZoom:19,detectRetina:true,updateWhenIdle:true,updateWhenZooming:false,keepBuffer:3,subdomains:'abc',attribution:'© OpenStreetMap contributors',crossOrigin:true});
+  const tiles=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,maxNativeZoom:19,detectRetina:true,updateWhenIdle:true,updateWhenZooming:false,keepBuffer:3,subdomains:'abcd',attribution:'© OpenStreetMap contributors © CARTO',crossOrigin:true});
   tiles.on('tileerror',()=>{const status=$('#mapStatus');if(status)status.textContent='Falha ao carregar os mapas. Verifique a conexão e tente atualizar a tela.';});
   tiles.addTo(map);
  }
