@@ -1,0 +1,93 @@
+# RMobil — roteiro de homologação
+
+Este documento separa o que existe no protótipo do que precisa ser aprovado antes de abrir o RMobil ao público.
+
+## Regras da homologação
+
+- Usar ambiente de prévia e duas contas distintas: cliente e motorista/entregador.
+- Não usar dados ou documentos de terceiros sem autorização.
+- Não realizar cobrança real: pagamentos digitais ainda não estão integrados.
+- Não colocar o projeto em produção nem divulgar como operação comercial antes de concluir os testes.
+- O banco de produção não deve receber migrações experimentais sem backup verificável e plano de reversão.
+
+## 1. Cadastro e acesso
+
+- [ ] Criar conta de cliente, confirmar e-mail e entrar.
+- [ ] Sair e entrar novamente; conferir nome, telefone e avatar no cabeçalho.
+- [ ] Usar o botão de mostrar/ocultar senha.
+- [ ] Solicitar recuperação de senha.
+- [ ] Criar conta profissional e enviar dados de veículo e documentos.
+- [ ] Confirmar que o profissional não consegue aprovar a própria conta nem ficar online antes da aprovação administrativa.
+- [ ] Confirmar que a conta de cliente não acessa telas administrativas.
+
+## 2. Corridas de passageiros
+
+- [ ] Solicitar uma corrida de carro com origem e destino escolhidos na lista de endereços.
+- [ ] Repetir com moto.
+- [ ] Conferir distância, duração estimada e valor exibido antes de solicitar.
+- [ ] Confirmar que o profissional recebe a oferta e vê o ganho indicado.
+- [ ] Aceitar a oferta e confirmar que outro profissional não consegue aceitar a mesma corrida.
+- [ ] Conferir atualização dos estados e localização no aparelho do cliente.
+- [ ] Testar cancelamento e verificar o histórico.
+
+## 3. Entregas
+
+- [ ] Criar entrega com tipo de pacote, descrição, destinatário, telefone e instruções.
+- [ ] Conferir coleta e destino no aparelho do entregador.
+- [ ] Aceitar, confirmar coleta, iniciar deslocamento e confirmar conclusão.
+- [ ] Conferir histórico e divisão estimada entre entregador e plataforma.
+- [ ] Validar que a forma de pagamento da entrega ainda não é processada nem persistida no fluxo atual; não considerar pagamento concluído.
+
+## 4. Segurança e privacidade
+
+- [ ] Testar isolamento de dados entre dois clientes.
+- [ ] Testar isolamento entre profissionais.
+- [ ] Confirmar que documentos privados não são acessíveis por URL pública.
+- [ ] Testar contatos de confiança e registro de ocorrência.
+- [ ] Confirmar que o botão 190 apenas abre a chamada telefônica; não presume despacho automático.
+- [ ] Não marcar PIN de embarque/entrega como pronto: a validação segura no servidor ainda está pendente.
+- [ ] Não marcar push em segundo plano como pronto.
+
+## 5. Pagamentos
+
+Nesta versão, dinheiro, Pix e cartão na maquininha são acertos externos. A seleção de cartão salvo e saldo RMobil aparece desabilitada como recurso futuro.
+
+- [ ] Conferir que a interface não promete cobrança dentro do app.
+- [ ] Não cadastrar cartões reais nem inserir credenciais no navegador.
+- [ ] Implementar Mercado Pago somente após configurar credenciais de teste e webhooks no servidor.
+- [ ] Projetar carteira com razão contábil imutável, idempotência, estorno e conciliação antes de permitir saldo pré-pago.
+- [ ] Validar regras de repasse e divisão entre plataforma e profissional com a modalidade aprovada pelo provedor.
+
+## 6. Tarifas
+
+A fórmula atual é uma estimativa fixa por modalidade e quilometragem. Ainda não calcula combustível, tempo como componente tarifário, deslocamento até a coleta, demanda dinâmica ou custo real do veículo.
+
+- [ ] Definir parâmetros por cidade e categoria com base em consumo, combustível, manutenção, tempo e margem.
+- [ ] Mostrar preço total ao passageiro e valor líquido ao profissional antes do aceite.
+- [ ] Definir limites de tarifa dinâmica e regras de alteração/cancelamento.
+- [ ] Comparar simulações com trajetos reais de Juiz de Fora antes de publicar tarifas comerciais.
+
+## 7. PWA e conectividade
+
+- [ ] Instalar o PWA no Android e confirmar ícone e abertura em tela cheia.
+- [ ] Abrir o app online ao menos uma vez e depois testar carregamento do shell sem internet.
+- [ ] Confirmar mensagem clara quando mapa, geocodificação, rota, login ou despacho estiverem indisponíveis.
+- [ ] Confirmar que nenhuma corrida, entrega ou cobrança é declarada concluída offline.
+- [ ] Restaurar a internet e verificar que o usuário pode atualizar a tela e consultar o estado real do servidor.
+
+## 8. Critério de aprovação
+
+A homologação só é aprovada quando todos os testes críticos de cadastro, autorização, corrida, entrega, isolamento de dados e estados do servidor passarem em dois aparelhos. Pagamentos digitais, PIN, push em segundo plano, tarifas comerciais e offline transacional continuam bloqueadores de lançamento até implementação e testes específicos.
+
+## Pendências conhecidas antes de lançamento
+
+- Integração Mercado Pago em ambiente de teste e depois produção.
+- Cartão salvo com tokenização/CVV conforme fluxo do provedor.
+- Carteira RMobil com ledger e recarga confirmada por webhook.
+- Pagamento e conciliação também para entregas.
+- Código de confirmação de coleta/embarque e conclusão validado no servidor.
+- Tarifa configurável e justa por carro/moto, com combustível, tempo, busca e demanda.
+- Agendamento real de viagens.
+- Notificações push em segundo plano.
+- Suporte, termos, privacidade/LGPD, seguro e processos operacionais.
+- Auditoria das políticas RLS e funções SECURITY DEFINER; os alertas devem ser avaliados individualmente, sem remover proteções necessárias.
