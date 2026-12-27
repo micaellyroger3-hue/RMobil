@@ -356,6 +356,7 @@ function updateTripPreview(){
  panel.hidden=false;
 }
 async function createTrip(){
+ if(!navigator.onLine){toast('Sem internet. Reconecte para solicitar uma corrida ou entrega.');return}
  const from=$('#from').value.trim(),to=$('#to').value.trim();
  if(!from||!to){toast('Preencha origem e destino.');return}
  if(!fromPlace||!toPlace){toast('Escolha os endereços na lista de sugestões para calcular a rota.');return}
@@ -522,6 +523,21 @@ $('#locate').onclick=()=>{if(!navigator.geolocation){toast('Localização não d
 $('#install').onclick=async()=>{if(installPrompt){installPrompt.prompt();installPrompt=null}else toast('No Chrome: menu ⋮ → Instalar aplicativo.')};
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}));
+function updateConnectionState(){
+ const hint=$('#connectionHint');
+ const ask=$('#ask');
+ if(!navigator.onLine){
+  if(hint){hint.textContent='Você está sem internet. O RMobil pode abrir a tela já carregada, mas login, mapas, rotas, ofertas e novas solicitações precisam de conexão.';hint.setAttribute('role','status');}
+  if(ask){ask.disabled=true;ask.textContent='Sem conexão — reconecte para solicitar';}
+ }else{
+  if(hint){hint.textContent=mode==='Entrega'?'Informe coleta e destino para solicitar uma entrega.':mode==='Moto'?'Corrida de moto selecionada. Informe origem e destino.':'Corrida de carro selecionada. Informe origem e destino.';}
+  if(ask){ask.disabled=false;ask.textContent=mode==='Entrega'?'Solicitar entrega':'Solicitar RMobil';}
+ }
+}
+window.addEventListener('online',updateConnectionState);
+window.addEventListener('offline',updateConnectionState);
+window.addEventListener('load',updateConnectionState);
+
 
 const geocodeCache=new Map();
 async function fetchWithTimeout(url,parentSignal,headers={}){
