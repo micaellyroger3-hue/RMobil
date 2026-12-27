@@ -363,8 +363,10 @@ async function createTrip(){
  if(!fromPlace||!toPlace){toast('Escolha os endereços na lista de sugestões para calcular a rota.');return}
  const {data:{user},error:authError}=await sb.auth.getUser();
  if(authError||!user){toast('Entre ou crie sua conta antes de solicitar.');showScreen('account');return}
- const distance=window.lastRoute?.distance||null;
+ const distance=Number(window.lastRoute?.distance);
+ if(!Number.isFinite(distance)||distance<=0){toast('Não foi possível validar a distância da rota. Confira os endereços e tente novamente.');return}
  const fare=quoteCurrentRoute();
+ if(!Number.isFinite(fare)||fare<=0){toast('Não foi possível calcular uma estimativa válida. Tente recalcular a rota.');return}
  if(mode==='Entrega'){
    const packageDescription=$('#packageDescription').value.trim();
    if(!packageDescription){toast('Descreva o que será transportado.');$('#packageDescription').focus();return}
@@ -383,7 +385,10 @@ async function createTrip(){
    else toast(sent>0?'Entrega enviada para '+sent+' entregador(es).':'Entrega registrada. Aguardando entregador aprovado disponível.');
    showScreen('history');return;
  }
- const payload={customer_id:user.id,ride_type:mode==='Moto'?'motorcycle':'car',state:'requested',pickup:{label:fromPlace.label,latitude:fromPlace.lat,longitude:fromPlace.lon},dropoff:{label:toPlace.label,latitude:toPlace.lat,longitude:toPlace.lon},distance_meters:distance,duration_seconds:window.lastRoute?.duration||null,estimated_fare:fare,payment_method:$('#pay').value==='cash'?'cash':$('#pay').value==='pix'?'pix':'card',payment_state:'pending'};
+ const selectedPayment=$('#pay').value;
+ if(!['cash','pix','card'].includes(selectedPayment)){toast('Forma de pagamento inválida. Selecione dinheiro, Pix ou cartão.');return}
+ // Validação de interface apenas: o servidor ainda precisa recalcular e proteger os campos financeiros.
+ const payload={customer_id:user.id,ride_type:mode==='Moto'?'motorcycle':'car',state:'requested',pickup:{label:fromPlace.label,latitude:fromPlace.lat,longitude:fromPlace.lon},dropoff:{label:toPlace.label,latitude:toPlace.lat,longitude:toPlace.lon},distance_meters:distance,duration_seconds:window.lastRoute?.duration||null,estimated_fare:fare,payment_method:selectedPayment,payment_state:'pending'};
  const {data,error}=await sb.from('ride_trips').insert(payload).select().single();
  if(error){console.error(error);toast('Não foi possível enviar: '+error.message);return}
  const {data:sent,error:dispatchError}=await sb.rpc('dispatch_ride',{p_trip_id:data.id});
