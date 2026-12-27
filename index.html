@@ -381,7 +381,7 @@ async function createTrip(){
    else toast(sent>0?'Entrega enviada para '+sent+' entregador(es).':'Entrega registrada. Aguardando entregador aprovado disponível.');
    showScreen('history');return;
  }
- const payload={customer_id:user.id,ride_type:mode==='Moto'?'motorcycle':'car',state:'requested',pickup:{label:fromPlace.label,latitude:fromPlace.lat,longitude:fromPlace.lon},dropoff:{label:toPlace.label,latitude:toPlace.lat,longitude:toPlace.lon},distance_meters:distance,duration_seconds:window.lastRoute?.duration||null,estimated_fare:fare,payment_method:$('#pay').value==='Dinheiro'?'cash':$('#pay').value==='Pix'?'pix':'card',payment_state:'pending'};
+ const payload={customer_id:user.id,ride_type:mode==='Moto'?'motorcycle':'car',state:'requested',pickup:{label:fromPlace.label,latitude:fromPlace.lat,longitude:fromPlace.lon},dropoff:{label:toPlace.label,latitude:toPlace.lat,longitude:toPlace.lon},distance_meters:distance,duration_seconds:window.lastRoute?.duration||null,estimated_fare:fare,payment_method:$('#pay').value==='cash'?'cash':$('#pay').value==='pix'?'pix':'card',payment_state:'pending'};
  const {data,error}=await sb.from('ride_trips').insert(payload).select().single();
  if(error){console.error(error);toast('Não foi possível enviar: '+error.message);return}
  const {data:sent,error:dispatchError}=await sb.rpc('dispatch_ride',{p_trip_id:data.id});
