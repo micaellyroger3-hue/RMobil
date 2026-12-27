@@ -78,7 +78,18 @@ A fórmula atual é uma estimativa fixa por modalidade e quilometragem. Ainda n�
 - [ ] Restaurar a internet e verificar que o usuário pode atualizar a tela e consultar o estado real do servidor.
 - [ ] Lembrar: modo offline nesta versão significa apenas abertura do shell em cache; não significa operação offline nem sincronização posterior.
 
-## 8. Critério de aprovação
+## 8. Auditoria do Supabase — verificação de 27/12/2026
+
+A leitura dos alertas do projeto conectado retornou verificações de segurança, desempenho e saúde como concluídas, com avisos que precisam de triagem antes do lançamento:
+
+- [ ] **Proteção contra senhas vazadas desativada** no Auth. Avaliar e habilitar no painel do Supabase antes de abrir cadastro público.
+- [ ] **17 funções SECURITY DEFINER acessíveis a usuários autenticados** foram sinalizadas. Isso não prova, por si só, falha explorável: revisar cada função, confirmar validação de identidade e autorização no corpo e limitar EXECUTE conforme o fluxo. Não trocar para SECURITY INVOKER nem revogar permissões em lote sem testar as dependências.
+- [ ] **8 políticas RLS com aviso de init plan**: revisar o uso de `(select auth.uid())` para evitar reavaliação por linha, sem mudar a lógica de acesso.
+- [ ] **16 ocorrências de políticas permissivas múltiplas**: avaliar sobreposição e consolidar somente quando as regras de acesso permanecerem equivalentes.
+
+A auditoria foi somente de leitura. Nenhuma política, função, configuração de Auth ou tabela foi alterada no banco de produção. O projeto não possui branch de banco disponível nesta conexão; portanto, não executar migrações experimentais diretamente nele.
+
+## 9. Critério de aprovação
 
 A homologação só é aprovada quando todos os testes críticos de cadastro, autorização, corrida, entrega, isolamento de dados e estados do servidor passarem em dois aparelhos. Pagamentos digitais, PIN, push em segundo plano, tarifas comerciais e offline transacional continuam bloqueadores de lançamento até implementação e testes específicos.
 
