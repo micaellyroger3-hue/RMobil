@@ -423,7 +423,7 @@ async function trackCurrentTrip(){
   $('#trackingDriver').textContent=(p?.full_name||'Profissional RMobil')+(v?' · '+[v.color,v.make,v.model,v.plate_number].filter(Boolean).join(' '):'');
   $('#trackingDriverMeta').textContent=v?[v.make,v.model,v.color,v.plate_number].filter(Boolean).join(' · '):'Profissional parceiro RMobil';
   const contact=$('#trackingContact');
-  if(p?.phone){contact.href='tel:'+p.phone.replace(/[^+\\d]/g,'');contact.hidden=false}else{contact.hidden=true;contact.removeAttribute('href')}
+  if(p?.phone){contact.href='tel:'+p.phone.replace(/[^+\d]/g,'');contact.hidden=false}else{contact.hidden=true;contact.removeAttribute('href')}
   await refreshTrackingLocation(driver,targetPoint,moving);
  }else{$('#trackingDriver').textContent='Buscando profissional disponível';$('#trackingDriverMeta').textContent='Você verá os dados assim que um parceiro aceitar.';$('#trackingContact').hidden=true;$('#trackingEta').textContent='A estimativa de chegada aparece depois que alguém aceitar.';$('#trackingMapHint').textContent='Seu local de embarque está marcado. A busca continua sendo atualizada.';if(trackingDriverMarker){trackingMap.removeLayer(trackingDriverMarker);trackingDriverMarker=null}if(trackingRouteLayer){trackingRouteLayer.remove();trackingRouteLayer=null}if(trackingRouteGlow){trackingRouteGlow.remove();trackingRouteGlow=null}if(window.rmTrackingLocationChannel)sb.removeChannel(window.rmTrackingLocationChannel);trackingJobKey=key}
  if(re||de)$('#trackingMapHint').textContent='Atualizando dados da solicitação. Tentaremos novamente.';
