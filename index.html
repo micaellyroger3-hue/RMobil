@@ -356,8 +356,14 @@ function updateTripPreview(){
  $('#previewNote').textContent='Composição estimada: base R$ '+fareConfig.base.toFixed(2).replace('.',',')+' + R$ '+fareConfig.perKm.toFixed(2).replace('.',',')+'/km (mínimo R$ '+fareConfig.min.toFixed(2).replace('.',',')+'). Tabela fixa de referência; ainda não considera combustível, manutenção, tempo, trânsito, procura ou deslocamento do profissional. Não é tarifa comercial definitiva e precisa de validação no servidor.';
  panel.hidden=false;
 }
+let tripRequestInProgress=false;
 async function createTrip(){
+ if(tripRequestInProgress){toast('Sua solicitação já está sendo enviada. Aguarde a confirmação.');return}
  if(!navigator.onLine){toast('Sem internet. Reconecte para solicitar uma corrida ou entrega.');return}
+ tripRequestInProgress=true;
+ const askButton=$('#ask');
+ if(askButton){askButton.disabled=true;askButton.textContent='Enviando solicitação…'}
+ try{
  const from=$('#from').value.trim(),to=$('#to').value.trim();
  if(!from||!to){toast('Preencha origem e destino.');return}
  if(!fromPlace||!toPlace){toast('Escolha os endereços na lista de sugestões para calcular a rota.');return}
@@ -396,6 +402,13 @@ async function createTrip(){
  else if(sent>0)toast('Solicitação enviada. '+sent+' motorista(s) receberam a oferta.');
  else toast('Pedido registrado. Aguardando motorista aprovado disponível.');
  showScreen('history');
+ }catch(error){
+  console.error('Falha ao solicitar corrida/entrega:',error);
+  toast('Ocorreu um erro ao enviar. Confira sua conexão e tente novamente.');
+ }finally{
+  tripRequestInProgress=false;
+  updateConnectionState();
+ }
 }
 $('#ask').onclick=createTrip;
 
