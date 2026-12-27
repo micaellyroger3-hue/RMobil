@@ -352,7 +352,7 @@ function updateTripPreview(){
  $('#previewDistance').textContent=distanceKm+' km';
  $('#previewDuration').textContent='~'+minutes+' min';
  $('#previewFare').textContent='R$ '+fare.toFixed(2).replace('.',',');
- $('#previewNote').textContent='Tempo estimado pela rota, sem trânsito ao vivo. Motoristas disponíveis e horário de chegada serão informados somente quando houver confirmação.';
+ $('#previewNote').textContent='Estimativa preliminar baseada em tarifa fixa por km; não considera combustível em tempo real, trânsito, procura ou deslocamento do profissional. O valor ainda precisa ser validado no servidor e não é uma tarifa comercial garantida.';
  panel.hidden=false;
 }
 async function createTrip(){
