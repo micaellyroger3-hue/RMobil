@@ -116,7 +116,16 @@ O código atual envia `estimated_fare` e `payment_method` diretamente pelo clien
 
 A prévia de tarifa foi atualizada para explicar que o cálculo atual é fixo por quilometragem e não considera combustível em tempo real, trânsito, demanda ou deslocamento do profissional. Isso melhora a transparência, mas não corrige a validação financeira no servidor.
 
-## 11. Critério de aprovação
+## 11. Correção de prévia de tarifa — 27/12/2026
+
+- [x] Corrigida a leitura da tabela tarifária na prévia: o total numérico retornado por `quoteCurrentRoute()` não deve ser tratado como objeto com `base`, `perKm` e `min`.
+- [ ] Testar Carro, Moto e Entrega com distâncias curtas e longas em Android.
+- [ ] Conferir se a prévia muda corretamente ao trocar a modalidade e recalcular a rota.
+- [ ] Comparar o valor exibido com o payload enviado, lembrando que o servidor ainda precisa recalcular e validar a tarifa.
+
+A correção é somente de apresentação no frontend. Não corrige a vulnerabilidade de confiar no valor enviado pelo navegador.
+
+## 12. Critério de aprovação
 
 A homologação só é aprovada quando todos os testes críticos de cadastro, autorização, corrida, entrega, isolamento de dados e estados do servidor passarem em dois aparelhos. Pagamentos digitais, PIN, push em segundo plano, tarifas comerciais e offline transacional continuam bloqueadores de lançamento até implementação e testes específicos.
 
