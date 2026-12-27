@@ -352,7 +352,7 @@ function updateTripPreview(){
  $('#previewDistance').textContent=distanceKm+' km';
  $('#previewDuration').textContent='~'+minutes+' min';
  $('#previewFare').textContent='R$ '+fare.toFixed(2).replace('.',',');
- $('#previewNote').textContent='Estimativa preliminar baseada em tarifa fixa por km; não considera combustível em tempo real, trânsito, procura ou deslocamento do profissional. O valor ainda precisa ser validado no servidor e não é uma tarifa comercial garantida.';
+ $('#previewNote').textContent='Composição estimada: base R$ '+fare.base.toFixed(2).replace('.',',')+' + R$ '+fare.perKm.toFixed(2).replace('.',',')+'/km (mínimo R$ '+fare.min.toFixed(2).replace('.',',')+'). Tabela fixa de referência; ainda não considera combustível, manutenção, tempo, trânsito, procura ou deslocamento do profissional. Não é tarifa comercial definitiva e precisa de validação no servidor.';
  panel.hidden=false;
 }
 async function createTrip(){
