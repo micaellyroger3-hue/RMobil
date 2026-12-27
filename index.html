@@ -392,9 +392,12 @@ async function createTrip(){
    showScreen('history');return;
  }
  const selectedPayment=$('#pay').value;
- if(!['cash','pix','card'].includes(selectedPayment)){toast('Forma de pagamento inválida. Selecione dinheiro, Pix ou cartão.');return}
+ const paymentMethodMap={cash:'cash',pix:'pix',credit_machine:'card',debit_machine:'card'};
+ const paymentMethod=paymentMethodMap[selectedPayment];
+ if(!paymentMethod){toast('Forma de pagamento inválida. Selecione dinheiro, Pix ou cartão na maquininha.');return}
+ // Crédito e débito na maquininha usam o valor 'card' aceito pelo schema atual.
  // Validação de interface apenas: o servidor ainda precisa recalcular e proteger os campos financeiros.
- const payload={customer_id:user.id,ride_type:mode==='Moto'?'motorcycle':'car',state:'requested',pickup:{label:fromPlace.label,latitude:fromPlace.lat,longitude:fromPlace.lon},dropoff:{label:toPlace.label,latitude:toPlace.lat,longitude:toPlace.lon},distance_meters:distance,duration_seconds:window.lastRoute?.duration||null,estimated_fare:fare,payment_method:selectedPayment,payment_state:'pending'};
+ const payload={customer_id:user.id,ride_type:mode==='Moto'?'motorcycle':'car',state:'requested',pickup:{label:fromPlace.label,latitude:fromPlace.lat,longitude:fromPlace.lon},dropoff:{label:toPlace.label,latitude:toPlace.lat,longitude:toPlace.lon},distance_meters:distance,duration_seconds:window.lastRoute?.duration||null,estimated_fare:fare,payment_method:paymentMethod,payment_state:'pending'};
  const {data,error}=await sb.from('ride_trips').insert(payload).select().single();
  if(error){console.error(error);toast('Não foi possível enviar: '+error.message);return}
  const {data:sent,error:dispatchError}=await sb.rpc('dispatch_ride',{p_trip_id:data.id});
