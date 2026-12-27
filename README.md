@@ -11,11 +11,14 @@ Aplicativo web/PWA de mobilidade, corridas e entregas em Juiz de Fora (MG).
 - Autenticação Supabase e histórico compartilhado.
 - Solicitação de corridas de carro e moto, ofertas para motoristas aprovados, aceite concorrente e estados da viagem.
 - Solicitação de entrega avulsa com descrição do pacote, coleta/destino, orçamento e divisão inicial de 80% para o entregador / 20% plataforma; ofertas para entregadores aprovados.
-- Cadastro de motorista/entregador com aprovação manual; o usuário não pode aprovar o próprio cadastro.
+- Cadastro separado por perfil: cliente, motorista/entregador e solicitação de acesso do proprietário.
+- Criação automática do perfil básico e do papel inicial de cliente no Auth; conta de motorista recebe papel de parceiro ao enviar o cadastro profissional.
+- Cadastro profissional com veículo, placa, marca, modelo, cor e envio de CNH/CRLV para bucket privado, com acesso restrito ao próprio profissional e à equipe administrativa.
+- Aprovação separada dos documentos e do cadastro profissional; o parceiro só fica online após aprovação.
 - Presença online e atualização da localização enquanto o app está aberto.
 - Rastreamento do profissional no mapa do passageiro durante viagens/entregas aceitas, com atualização em tempo real via Supabase Realtime e rota estimada.
 - Alertas em tempo real no app para novas ofertas e mudanças de estado, com vibração e notificações locais quando o usuário concede permissão.
-- Painel administrativo restrito ao papel `admin`, com fila de aprovação/reprovação de motoristas, contagem de profissionais online e corridas ativas.
+- Painel administrativo restrito ao papel `admin`, com fila de aprovação/reprovação de motoristas, análise de CNH/CRLV, solicitações de acesso do proprietário, contagem de profissionais online, corridas ativas e totais gerenciais de corridas concluídas/comissão registrada.
 - RMobil Protege: ligação para 190, registro de ocorrência, contatos de confiança e captura voluntária local de áudio/vídeo.
 
 ## Limites importantes desta versão
@@ -25,8 +28,8 @@ Aplicativo web/PWA de mobilidade, corridas e entregas em Juiz de Fora (MG).
 - Pagamentos dentro do app não estão conectados. Dinheiro, Pix e cartão na maquininha são acertos externos; não há cobrança ou confirmação automática.
 - Áudio/vídeo permanece no aparelho/sessão; não há upload protegido nem painel de investigação.
 - O botão 190 apenas abre a ligação telefônica. Não chama a polícia automaticamente nem compartilha localização com autoridades.
-- O painel administrativo inicial de motoristas/corridas está implementado; gerenciamento de ocorrências, lojas, entregas, repasses e suporte ainda precisa ser ampliado.
-- Nenhuma conta possui atualmente o papel `admin` no banco; é necessário atribuir esse papel à conta responsável por procedimento seguro antes de acessar a área administrativa.
+- O painel administrativo inicial de motoristas, documentos e corridas está implementado; conciliação financeira de pagamentos, repasses automáticos, gerenciamento completo de ocorrências, lojas e suporte ainda precisa ser ampliado.
+- O cadastro do proprietário gera uma solicitação pendente; o papel `admin` não pode ser escolhido pelo usuário nem concedido pelo próprio navegador. A primeira conta do proprietário precisa ser validada e promovida por procedimento administrativo seguro antes de abrir o painel.
 - A área de loja/pedidos do comércio e integração com pedidos de lojas precisam de homologação específica.
 - Cache offline cobre o shell básico; autenticação, mapas, geocodificação, rotas e despacho precisam de internet.
 
