@@ -208,3 +208,29 @@ A alteração evita solicitações acidentais com distância/tarifa inválidas e
 - [ ] Homologar no Android as três opções ativas (dinheiro, Pix e cartão na maquininha) com uma solicitação de teste por opção.
 - [ ] Confirmar com motorista e passageiro que crédito/débito são acertados diretamente na maquininha, pois não existe captura pelo aplicativo.
 - [ ] Entrega segue fluxo próprio via RPC `create_delivery_job`; validar suas regras e meios de acerto separadamente.
+
+
+## 18. Auditoria do fluxo de entregas, transições e confirmação — 27/12/2026
+
+Inspeção somente de leitura do schema e das RPCs do projeto conectado:
+
+- [x] Confirmado que `delivery_jobs` possui estados, solicitante, entregador, coleta, destino, descrição do pacote, distância, valores, horários de aceite/coleta/conclusão e atualização.
+- [x] Confirmado que não existem colunas dedicadas a PIN, hash de PIN, tentativas ou validação de confirmação de coleta/entrega.
+- [x] A RPC `advance_delivery_state` confere se o usuário é solicitante ou entregador e restringe as transições por papel e estado.
+- [ ] **Bloqueador:** hoje o entregador atribuído pode executar `pickup`, `start` e `complete` sem apresentar um código de confirmação. A autorização por usuário não comprova que o pacote foi entregue ao destinatário correto.
+- [ ] Implementar PIN de coleta/entrega no servidor, com hash (nunca PIN em texto puro), validade, limite de tentativas, registro de auditoria e consumo atômico na mesma transação da mudança de estado.
+- [ ] Definir separadamente quem recebe e informa cada código: remetente na coleta e destinatário na entrega. Não expor o PIN em histórico, logs, Realtime ou mensagens ao entregador antes da confirmação.
+- [ ] Definir regra automática após 18h no servidor, usando fuso horário da operação, sem depender do relógio do aparelho. A regra não deve substituir a confirmação de identidade nem permitir conclusão sem código quando exigido.
+- [ ] Testar código correto, incorreto, expirado, reutilizado, excesso de tentativas, usuário não atribuído e duas confirmações simultâneas.
+- [ ] Revisar políticas RLS, grants e acesso às tabelas de entregas em separado; manter as RPCs com verificação explícita de identidade e participação. Não revogar EXECUTE em lote.
+
+### Outro ponto financeiro identificado no fluxo de entrega
+
+A RPC `create_delivery_job` valida apenas que o total informado pelo cliente esteja dentro do intervalo aceito e divide esse total em 80% para o entregador e 20% para a plataforma. Ela não recalcula a tarifa a partir da distância e de uma tabela oficial. Portanto, o valor recebido pelo servidor ainda depende da estimativa enviada pelo navegador.
+
+- [ ] Recalcular a tarifa no servidor usando modalidade de entrega, distância e parâmetros tarifários versionados.
+- [ ] Derivar os ganhos do entregador e da plataforma no servidor a partir do total validado.
+- [ ] Criar testes negativos para preço adulterado, distância inválida, total fora dos limites e tentativa de chamar a RPC para uma entrega de outro usuário.
+- [ ] Não aplicar alterações no banco principal sem backup verificável, plano de reversão e ambiente isolado de homologação.
+
+**Estado desta etapa:** auditoria concluída; nenhuma tabela, política, função, permissão ou dado foi alterado no Supabase de produção. A interface não foi alterada para simular PIN. O fluxo atual registra estados, mas a confirmação por PIN e a validação tarifária server-side continuam pendentes e bloqueiam o lançamento.
