@@ -347,12 +347,13 @@ function updateTripPreview(){
  if(!window.lastRoute||!fromPlace||!toPlace){panel.hidden=true;return}
  const distanceKm=(window.lastRoute.distance/1000).toFixed(1).replace('.',',');
  const minutes=Math.max(1,Math.round(window.lastRoute.duration/60));
- const fare=quoteCurrentRoute();
+ const amount=quoteCurrentRoute();
+ const fareConfig=RMOBIL_FARES[mode]||RMOBIL_FARES['Corrida'];
  $('#previewMode').textContent=mode==='Entrega'?'Entrega':mode==='Moto'?'Moto':'Carro';
  $('#previewDistance').textContent=distanceKm+' km';
  $('#previewDuration').textContent='~'+minutes+' min';
- $('#previewFare').textContent='R$ '+fare.toFixed(2).replace('.',',');
- $('#previewNote').textContent='Composição estimada: base R$ '+fare.base.toFixed(2).replace('.',',')+' + R$ '+fare.perKm.toFixed(2).replace('.',',')+'/km (mínimo R$ '+fare.min.toFixed(2).replace('.',',')+'). Tabela fixa de referência; ainda não considera combustível, manutenção, tempo, trânsito, procura ou deslocamento do profissional. Não é tarifa comercial definitiva e precisa de validação no servidor.';
+ $('#previewFare').textContent='R$ '+amount.toFixed(2).replace('.',',');
+ $('#previewNote').textContent='Composição estimada: base R$ '+fareConfig.base.toFixed(2).replace('.',',')+' + R$ '+fareConfig.perKm.toFixed(2).replace('.',',')+'/km (mínimo R$ '+fareConfig.min.toFixed(2).replace('.',',')+'). Tabela fixa de referência; ainda não considera combustível, manutenção, tempo, trânsito, procura ou deslocamento do profissional. Não é tarifa comercial definitiva e precisa de validação no servidor.';
  panel.hidden=false;
 }
 async function createTrip(){
