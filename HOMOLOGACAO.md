@@ -322,3 +322,16 @@ Nenhuma alteração foi feita no banco principal. Não foi criada uma migração
 
 ### Resultado
 A branch está tecnicamente integrável em relação à base e o check Vercel consultado está verde, mas isso não equivale a homologação funcional nem a autorização de lançamento. Nenhum merge foi executado e nenhum dado ou schema do Supabase foi alterado nesta verificação.
+
+## 23. Verificação final da PR e PWA — 28/12/2026 14:30 BRT
+
+- [x] PR #9 consultada novamente: aberta, em rascunho e `mergeable=true`.
+- [x] Comparação com `main`: 34 commits à frente e 0 atrás. Arquivos alterados nesta PR: `HOMOLOGACAO.md`, `index.html` e `sw.js`.
+- [x] Commit atual consultado: `2cf8812b9102f577407ffd12e50ddde0be2b06f4`; status do Vercel = `success`.
+- [x] Nenhum workflow de GitHub Actions foi retornado para esse SHA/evento `pull_request`; o check verde observado é o status externo do Vercel, não uma suíte de testes funcionais.
+- [x] Revisado o Service Worker v23: cache de shell/estáticos same-origin, sem cache de chamadas de autenticação, banco, pagamentos ou APIs; fallback de navegação offline.
+- [ ] O comportamento foi apenas inspecionado no código; instalação/atualização/modo avião ainda precisa de teste real no Android.
+- [ ] Não existe sincronização offline transacional. Corridas, entregas, localização e pagamentos continuam exigindo conexão.
+- [ ] O PWA não deve ser considerado aprovado apenas pelo status Vercel: falta validar autenticação, mapas, solicitação, atualização e recuperação da conexão em aparelho físico.
+
+**Resultado:** PR integrável segundo o estado atual do GitHub, mas mantida em rascunho por decisão de segurança. Nenhum merge, deploy manual ou alteração no Supabase foi executado nesta verificação.
