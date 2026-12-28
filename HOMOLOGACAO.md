@@ -283,3 +283,22 @@ Nova inspeção de leitura identificou detalhes que alteram a preparação da co
 - [ ] Antes de qualquer DDL no Supabase principal: backup restaurável, ambiente isolado ou branch de desenvolvimento, testes automatizados e plano de rollback.
 
 **Resultado desta conferência:** nenhum SQL de escrita executado; nenhuma migração aplicada; nenhum valor comercial inventado. O PR nº 9 permanece aberto em rascunho. O código e a documentação ainda precisam passar por revisão e build antes de qualquer publicação considerada pronta.
+
+
+## 21. Auditoria do fluxo de confirmação de entrega — 28/12/2026
+
+### Caminho efetivamente usado pelo aplicativo
+- A criação chama `create_delivery_job` com coleta, destino, descrição, distância e tarifa calculada no cliente; depois chama `dispatch_delivery_job`.
+- As ações do entregador chamam diretamente `advance_delivery_state` com apenas o ID da entrega e a ação (`pickup`, `start` ou `complete`). A interface não solicita nem envia PIN.
+- A função atual do banco autoriza coleta, início e conclusão somente com base em usuário atribuído + estado atual. Portanto, a confirmação visual do aplicativo não comprova posse do pacote nem recebimento pelo destinatário.
+- A tabela `delivery_jobs` não possui identificador de usuário destinatário. Os dados de destinatário/telefone ficam concatenados na descrição do pacote; não há canal de entrega de segredo ao destinatário implementado nesta branch.
+
+### Decisão de segurança antes de implementar
+- Não adicionar PIN apenas no JavaScript: isso seria contornável e não protegeria a operação.
+- A correção precisa ser uma RPC transacional no servidor, com códigos aleatórios independentes para coleta e recebimento, armazenamento somente de hash, expiração, limite de tentativas, uso único, bloqueio concorrente e registro de auditoria sem revelar o código.
+- Como o destinatário ainda não tem conta/canal verificado, a primeira versão deve entregar os códigos ao solicitante para compartilhamento fora do app; o entregador informa cada código no momento correto. A interface deve deixar explícito que o compartilhamento é manual até existir canal verificado.
+- A regra automática após 18h deve usar o horário do servidor em `America/Sao_Paulo`, nunca o relógio do aparelho.
+- A RPC antiga não pode continuar permitindo as mesmas transições sem código depois da ativação da proteção. A migração e a troca dos chamadores precisam ser implantadas juntas, com testes de regressão e reversão.
+
+### Limite desta etapa
+Nenhuma alteração foi feita no banco principal. Não foi criada uma migração incompleta nem uma validação apenas visual. A implementação permanece bloqueada até existir ambiente isolado/backup restaurável e teste integrado da nova RPC com o fluxo do solicitante e do entregador.
