@@ -335,3 +335,44 @@ A branch está tecnicamente integrável em relação à base e o check Vercel co
 - [ ] O PWA não deve ser considerado aprovado apenas pelo status Vercel: falta validar autenticação, mapas, solicitação, atualização e recuperação da conexão em aparelho físico.
 
 **Resultado:** PR integrável segundo o estado atual do GitHub, mas mantida em rascunho por decisão de segurança. Nenhum merge, deploy manual ou alteração no Supabase foi executado nesta verificação.
+
+## 24. Demonstração dos três perfis e DRE operacional — 28/12/2026
+
+### 1) Motorista / entregador
+1. Abre Conta > Quero dirigir.
+2. Cria conta com nome, telefone, e-mail e senha (mínimo 8 caracteres).
+3. Entra e abre a área profissional.
+4. Preenche veículo (carro ou moto), placa, marca, modelo e cor.
+5. Anexa CNH e CRLV em JPG/PNG/PDF, até 8 MB cada.
+6. O sistema grava o perfil com estado `pending`, envia os documentos ao bucket privado `driver-documents` e registra o cadastro de entregador.
+7. O profissional aguarda análise; não pode ficar online até a aprovação do veículo e dos dois documentos.
+8. Após aprovação, permite ativar disponibilidade/GPS e receber ofertas de corrida e entrega.
+
+### 2) Cliente
+1. Abre Conta > Sou cliente, cria conta e confirma o e-mail quando solicitado.
+2. Informa origem e destino, seleciona Corrida (carro/moto) ou Entrega.
+3. Para entrega, preenche tipo/descrição do pacote, destinatário, telefone e instruções.
+4. Escolhe meio de pagamento atualmente disponível no fluxo (dinheiro, Pix ou cartão na maquininha).
+5. Confirma; o app grava a solicitação e chama a RPC de despacho.
+6. Acompanha o estado, o profissional atribuído e a localização quando o profissional compartilha GPS.
+7. Limitações: cartão salvo, carteira pré-paga, Mercado Pago, confirmação por PIN e cobrança digital ainda não estão integrados. A tarifa é estimativa do cliente; falta cálculo comercial autoritativo no servidor.
+
+### 3) Proprietário
+1. Abre Conta > Acesso restrito do proprietário e entra com a conta autorizada.
+2. Se ainda não houver papel administrativo, solicita acesso; o painel só aparece depois de aprovação por administrador já autorizado.
+3. O painel mostra motoristas pendentes, profissionais com localização recente, corridas ativas, pedidos de acesso do proprietário e documentos pendentes.
+4. A aprovação do motorista exige CNH e CRLV já aprovados.
+
+### DRE operacional acrescentada nesta branch
+- [x] O painel agora apresenta receita bruta movimentada em viagens concluídas e entregas finalizadas, repasses previstos a motoristas/entregadores, receita da plataforma registrada e contagem de registros que ainda precisam de conciliação.
+- [x] A consulta considera `ride_trips` concluídas e `delivery_jobs` entregues, somando os campos gravados em cada operação.
+- [ ] Isto é **DRE operacional preliminar**, não DRE contábil completa. O schema atual não possui razão/centro de custo com lançamentos de despesas, tributos, estornos, taxas de adquirência, conciliação ou pagamentos efetivamente liquidados.
+- [ ] Não exibir lucro líquido como zero nem inferi-lo a partir da comissão. Para uma DRE completa, criar módulo de lançamentos de despesas/receitas, competência versus caixa, plano de contas, categorias, conciliação e trilha de auditoria, com migração e RLS próprias.
+
+### Homologação
+- Estado atual consultado: 2 viagens de teste no banco, nenhuma concluída; 0 entregas; 0 motoristas cadastrados; 0 documentos aprovados; 0 regras de tarifa ativas.
+- O painel DRE deve mostrar zero com a indicação de base vazia, sem criar transações artificiais.
+- [ ] Testar três contas separadas (cliente, motorista e proprietário) em aparelhos/sessões distintos.
+- [ ] Testar upload e aprovação de documentos, disponibilidade GPS, despacho, aceite, corrida concluída, entrega concluída e valores do painel.
+- [ ] Testar a DRE com dados de homologação identificados, sem misturar com produção.
+- Nenhuma migração ou escrita de dados foi executada no Supabase nesta etapa.
