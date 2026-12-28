@@ -302,3 +302,23 @@ Nova inspeção de leitura identificou detalhes que alteram a preparação da co
 
 ### Limite desta etapa
 Nenhuma alteração foi feita no banco principal. Não foi criada uma migração incompleta nem uma validação apenas visual. A implementação permanece bloqueada até existir ambiente isolado/backup restaurável e teste integrado da nova RPC com o fluxo do solicitante e do entregador.
+
+## 22. Revalidação da integração e do PWA — 28/12/2026
+
+### GitHub / Vercel
+- [x] PR #9 está aberta, em rascunho, com branch `feature/entrega-experiencia-premium` baseada em `main`.
+- [x] Comparação atual: branch 33 commits à frente e 0 atrás de `main`; não há divergência de base no momento da consulta.
+- [x] GitHub informa `mergeable=true` nesta consulta; a condição anterior `mergeable=false` não está mais presente.
+- [x] Status combinado do commit `0a9193fbf484f5da30bfabb7741a08ec84090a7e`: check Vercel = success.
+- [ ] PR permanece em rascunho e não deve ser integrada enquanto PIN, tarifa, pagamentos e demais bloqueios de operação comercial não forem homologados.
+
+### Service Worker / funcionamento offline
+- [x] Cache do shell PWA versionado como `rmobil-shell-v23`; instalação pré-carrega `./`, `./index.html` e `./manifest.webmanifest`.
+- [x] Na navegação, tenta rede primeiro e usa `index.html` em cache quando offline.
+- [x] Não armazena chamadas cross-origin nem caminhos de autenticação/API/REST; não armazena requisições não-GET.
+- [x] Cache estático cobre extensões CSS, JS, manifest, imagens, ícones e fontes.
+- [ ] Homologar instalação e atualização do PWA no Motorola/Android: instalar, abrir online, atualizar versão, fechar/abrir, ativar modo avião e confirmar shell e mensagem offline.
+- [ ] Confirmar que nenhuma tela sugere que corrida, entrega, localização em tempo real ou pagamento possa ser concluído sem internet. O cache é apenas do shell; não existe fila offline transacional.
+
+### Resultado
+A branch está tecnicamente integrável em relação à base e o check Vercel consultado está verde, mas isso não equivale a homologação funcional nem a autorização de lançamento. Nenhum merge foi executado e nenhum dado ou schema do Supabase foi alterado nesta verificação.
