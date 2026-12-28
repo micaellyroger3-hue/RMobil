@@ -269,3 +269,17 @@ Nova inspeção de leitura identificou detalhes que alteram a preparação da co
 - [ ] Não aplicar no banco principal sem backup, ambiente isolado e aprovação dos parâmetros.
 
 **Estado desta rodada:** somente leitura no Supabase e documentação no GitHub. Nenhum dado, política, função ou tabela do banco foi alterado. Não há integração de SMS/WhatsApp presumida nem tarifa comercial inventada.
+
+## 20. Conferência do estado de migrações e bloqueios — 28/12/2026
+
+- [x] Consultado o histórico de migrações do projeto Supabase conectado: há **16 migrações registradas como aplicadas** até `20261227161636_consolidate_rmobil_auth_signup_trigger`.
+- [x] A consulta confirma que não é correto continuar descrevendo o projeto como se tivesse apenas quatro migrações pendentes. O estado deve ser acompanhado pelo histórico real do Supabase.
+- [x] Confirmado novamente que `pricing_rules` não possui regra ativa cadastrada (contagem ativa = 0).
+- [x] Confirmado que a RPC atual `create_delivery_job` aceita `p_quoted_total` fornecido pelo cliente dentro da faixa R$ 5–R$ 1.000 e calcula 80%/20%; ela não recalcula a tarifa a partir de uma regra ativa.
+- [x] Confirmado que `advance_delivery_state` bloqueia transições por usuário/estado, mas não recebe PIN e não valida confirmação de coleta/entrega.
+- [ ] Não criar tarifa padrão para Juiz de Fora por suposição. Os valores precisam ser definidos e aprovados com base nos custos reais, distância, tempo, modalidade, combustível, comissão e remuneração mínima do entregador.
+- [ ] Não alterar a assinatura das RPCs atuais até mapear e atualizar todos os consumidores no app e nos fluxos de despacho.
+- [ ] Próxima implementação deve ser aditiva e compatível: nova estrutura de códigos e nova RPC de confirmação, mantendo as funções antigas até o app novo ser homologado; depois, desativar o caminho antigo em migração separada.
+- [ ] Antes de qualquer DDL no Supabase principal: backup restaurável, ambiente isolado ou branch de desenvolvimento, testes automatizados e plano de rollback.
+
+**Resultado desta conferência:** nenhum SQL de escrita executado; nenhuma migração aplicada; nenhum valor comercial inventado. O PR nº 9 permanece aberto em rascunho. O código e a documentação ainda precisam passar por revisão e build antes de qualquer publicação considerada pronta.
