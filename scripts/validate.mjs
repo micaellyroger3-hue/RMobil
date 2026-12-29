@@ -5,7 +5,7 @@ const html = readFileSync('index.html', 'utf8');
 const sw = readFileSync('sw.js', 'utf8');
 const manifest = JSON.parse(readFileSync('manifest.webmanifest', 'utf8'));
 
-const scripts = [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)]
+const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
   .map(match => match[1]).filter(source => source.trim());
 assert.ok(scripts.length, 'index.html precisa conter JavaScript inline');
 for (const [index, source] of scripts.entries()) {
