@@ -13,7 +13,7 @@ for (const [index, source] of scripts.entries()) {
   try { new Function(source); }
   catch (error) { throw new Error('JavaScript inline #' + (index + 1) + ': ' + error.message); }
 }
-const managementScripts = management.split('<script>').slice(1).map(source => source.split('</script>')[0]).filter(source => source.trim());
+const managementScripts = [...management.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
 assert.ok(managementScripts.length, 'gestao.html precisa conter JavaScript inline');
 for (const [index, source] of managementScripts.entries()) {
   try { new Function(source); }
