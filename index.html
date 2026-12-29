@@ -692,7 +692,7 @@ async function suggest(inputId,boxId,setter){
     if(currentRequest!==requestId)return;
     box.innerHTML='<div class="muted">Busca temporariamente indisponível. Confira a internet e tente novamente.</div>';
    }finally{if(currentRequest===requestId)controller=null}
-  },260);
+  },180);
  });
 }
 let pickupMapMarker=null,dropoffMapMarker=null;
