@@ -416,3 +416,15 @@ A branch está tecnicamente integrável em relação à base e o check Vercel co
 - [ ] Testar em Android: pesquisar “Nosso Pão de Queijo” e “Geralfix”; se não houver resultado, marcar origem/destino no mapa e solicitar rota.
 - [ ] Confirmar em homologação que o pedido enviado ao backend persiste as coordenadas selecionadas manualmente, e que os pontos exibidos correspondem ao local real.
 - [ ] Busca de estabelecimento continua dependente da cobertura do Photon/OpenStreetMap; para cobertura comercial consistente será necessária fonte de Places dedicada (com credenciais e limites/custos avaliados).
+
+## 28. Busca rápida e resultados próximos — 29/12/2026
+
+- [x] A busca começa a consultar com 2 caracteres, com debounce reduzido para 260 ms.
+- [x] Photon recebe coordenadas de referência para priorizar estabelecimentos próximos.
+- [x] Quando o passageiro compartilha GPS pelo botão de localização, a busca usa essa posição como centro; sem GPS, usa o centro de Juiz de Fora como referência inicial.
+- [x] Resultados são ordenados por distância aproximada, preservando prioridade para número de endereço exato.
+- [x] Sugestões mostram distância aproximada (“metros/km de você”) para diferenciar filiais como Bahamas Teixeira, Santa Luzia e Benfica.
+- [x] Cache da busca considera a área aproximada para não reaproveitar ranking de outra região.
+- [ ] Testar digitação progressiva “BAH”, “BAHAMAS” e “SUPERMERCADO BH” em bairros distintos de Juiz de Fora, verificando filiais próximas e nomes comerciais.
+- [ ] Confirmar que resultados comerciais vêm com nome e endereço corretos; distância é aproximação em linha reta, não tempo de viagem.
+- [ ] O catálogo continua limitado à cobertura de OpenStreetMap/Photon. Uma base comercial dedicada pode ampliar resultados, mas requer avaliar custo, licença e chave de API.
