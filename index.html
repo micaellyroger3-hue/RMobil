@@ -646,7 +646,7 @@ async function searchAddresses(query,signal){
   const old=unique.get(key);
   if(!old||item.exactNumber)unique.set(key,item);
  });
- let items=[...unique.values()].sort((a,b)=>Number(b.exactNumber)-Number(a.exactNumber)||(a.relevance??3)-(b.relevance??3)||(a.distanceKm??999)-(b.distanceKm??999));
+ let items=[...unique.values()].sort((a,b)=>(a.relevance??3)-(b.relevance??3)||(a.distanceKm??999)-(b.distanceKm??999)||Number(b.exactNumber)-Number(a.exactNumber));
  if(requestedNumber){
   items=items.map(item=>{
    if(item.exactNumber)return item;
