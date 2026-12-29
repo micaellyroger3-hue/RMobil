@@ -830,9 +830,9 @@ window.reviewCourierDocument=async(id,status)=>{if(!['approved','rejected'].incl
 window.reviewOwner=async(userId,approved)=>{const {error}=await sb.rpc('review_owner_access',{p_user_id:userId,p_approved:approved});if(error){toast('Não foi possível revisar acesso: '+error.message);return}toast(approved?'Acesso administrativo liberado.':'Solicitação recusada.');await loadAdminPanel()};
 window.reviewDriver=async(id,status)=>{
  if(!['approved','rejected'].includes(status))return;
- const {data:vehicle,error:readErr}=await sb.from('driver_vehicle_profiles').select('user_id').eq('id',id).maybeSingle();
+ const {data:vehicle,error:readErr}=await sb.from('driver_vehicle_profiles').select('user_id,vehicle_type').eq('id',id).maybeSingle();
  if(readErr||!vehicle){toast('Cadastro não encontrado.');return}
- if(status==='approved'){const {data:documents,error:docErr}=await sb.from('courier_documents').select('document_type,status').eq('courier_id',vehicle.user_id);if(docErr){toast('Não foi possível conferir documentos: '+docErr.message);return}const valid=['cnh','crlv'].every(type=>(documents||[]).some(d=>d.document_type===type&&d.status==='approved'));if(!valid){toast('Aprove primeiro a CNH e o CRLV deste motorista.');return}}
+ if(status==='approved'&&['car','motorcycle'].includes(vehicle.vehicle_type)){const {data:documents,error:docErr}=await sb.from('courier_documents').select('document_type,status').eq('courier_id',vehicle.user_id);if(docErr){toast('Não foi possível conferir documentos: '+docErr.message);return}const valid=['cnh','crlv'].every(type=>(documents||[]).some(d=>d.document_type===type&&d.status==='approved'));if(!valid){toast('Aprove primeiro a CNH e o CRLV deste motorista.');return}}
  const {error}=await sb.from('driver_vehicle_profiles').update({verification_state:status,active:status==='approved',updated_at:new Date().toISOString()}).eq('id',id).eq('verification_state','pending');
  if(error){toast('Não foi possível atualizar: '+error.message);return}
  const {error:courierError}=await sb.from('courier_profiles').update({status}).eq('user_id',vehicle.user_id);
