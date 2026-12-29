@@ -470,3 +470,14 @@ A branch está tecnicamente integrável em relação à base e o check Vercel co
 - [ ] Conta `rmobil.oficial@gmail.com` existe no Auth, mas ainda está sem confirmação de e-mail; não foi concedida função administrativa.
 - [ ] Após confirmar o e-mail, atribuir `admin` ao UUID confirmado e testar login, bloqueio de cliente/motorista e acesso ao painel.
 - [ ] Publicar somente após reconciliar a divergência da PR #9 com `main` e concluir homologação.
+## Portal privado RMobil Gestão — 29/12/2026
+
+- [x] Criado `gestao.html` em branch de desenvolvimento, separado da navegação pública.
+- [x] Acesso somente por login existente (não há cadastro público de proprietário na página).
+- [x] Verificação de `user_roles.role = admin` antes de exibir o painel; sessão sem autorização é encerrada.
+- [x] Painel com fila de profissionais, documentos e solicitações de acesso, respeitando RLS do Supabase.
+- [x] Ações de aprovação/recusa protegidas por autenticação e políticas/RPC administrativas existentes.
+- [x] JavaScript da página validado sintaticamente.
+- [ ] Publicar após reconciliar a branch com `main` e passar CI/homologação.
+- [ ] Confirmar controle da conta `rmobil.oficial@gmail.com` (e-mail ainda não confirmado no Auth); somente depois conceder a role `admin`.
+- [ ] Testar login autorizado e negado, aprovação de ciclista, motociclista e documentos em contas de teste.
