@@ -396,3 +396,13 @@ A branch está tecnicamente integrável em relação à base e o check Vercel co
 - [ ] Validar no aparelho a busca por “Nosso Pão de Queijo”, “Geralfix” e outros estabelecimentos locais; a existência e qualidade do resultado dependem dos dados públicos do Photon/OpenStreetMap.
 - [ ] Se um comércio não estiver cadastrado nos provedores cartográficos, oferecer seleção manual do ponto no mapa e complemento de referência (ex.: “em frente à loja”), sem inventar coordenadas.
 - [ ] A busca ainda usa Juiz de Fora/MG como área padrão; localização atual do usuário e bairros/cidades alternativos precisam de teste e possível ajuste.
+
+## 26. Busca de origem/destino por estabelecimento e ponto de referência — 29/12/2026
+
+- [x] Busca Photon agora consulta primeiro o texto exato digitado, sem obrigar o usuário a informar rua ou bairro; em seguida amplia a consulta para Juiz de Fora/MG.
+- [x] Aumentado o limite de resultados do Photon para 20 por consulta.
+- [x] Resultado preserva nome do estabelecimento, rua/número e bairro/cidade quando fornecidos pelo geocodificador.
+- [x] Campos de origem/destino orientam explicitamente que o usuário pode digitar comércio, empresa, loja, ponto conhecido ou endereço.
+- [ ] Homologar com locais reais de Juiz de Fora: pesquisar “Nosso Pão de Queijo”, “Geralfix” e outros estabelecimentos; confirmar que o resultado selecionado aponta para a entrada correta no mapa.
+- [ ] A cobertura depende dos dados do Photon/OpenStreetMap. Estabelecimentos não cadastrados ou com nome divergente podem não aparecer; nesse caso, usuário deve poder selecionar o ponto no mapa ou usar GPS/rua como referência.
+- [ ] Antes de confirmar a corrida, validar visualmente o marcador de origem e destino; não presumir que resultado por nome identifica automaticamente a porta correta.
