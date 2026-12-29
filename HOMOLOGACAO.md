@@ -440,3 +440,14 @@ A branch está tecnicamente integrável em relação à base e o check Vercel co
 - [ ] PR #9 continua divergente de `main` (58 commits à frente, 2 atrás), em rascunho e sem merge. Não publicar na produção antes de reconciliar os dois commits da base e repetir todos os checks.
 - [ ] O status verde do Vercel refere-se ao deployment associado ao commit da branch; não confirma a aprovação funcional do aplicativo.
 - [ ] Nenhuma migração ou alteração de dados foi aplicada ao Supabase de produção nesta etapa.
+
+## 30. Cadastro de entregadores não motorizados — 29/12/2026
+
+- [x] Formulário do profissional oferece carro, moto, bicicleta, patinete e patins.
+- [x] Campos de placa e documentos CNH/CRLV passam a ser exigidos somente para carro e moto.
+- [x] Bicicleta/patinete/patins permitem cadastro sem placa; marca/modelo/equipamento são opcionais, mas ao menos uma descrição é exigida.
+- [x] A chamada `register_courier` recebe o tipo selecionado e mantém o cadastro pendente de aprovação.
+- [x] JavaScript inline validado por compilação sintática.
+- [ ] Aplicar a migração `20261229123000_courier_non_motorized_modes.sql` no Supabase após backup/ambiente de homologação. Ela amplia o CHECK de `driver_vehicle_profiles.vehicle_type` e atualiza `register_courier` para aceitar `scooter` e `skates`.
+- [ ] Testar cadastro real dos cinco tipos, aprovação administrativa, disponibilidade online, recebimento e aceite de entrega.
+- [ ] O recurso ainda não deve ser anunciado como ativo na produção até a migração ser aplicada e o fluxo ser homologado.
