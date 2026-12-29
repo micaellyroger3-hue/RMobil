@@ -376,3 +376,13 @@ A branch está tecnicamente integrável em relação à base e o check Vercel co
 - [ ] Testar upload e aprovação de documentos, disponibilidade GPS, despacho, aceite, corrida concluída, entrega concluída e valores do painel.
 - [ ] Testar a DRE com dados de homologação identificados, sem misturar com produção.
 - Nenhuma migração ou escrita de dados foi executada no Supabase nesta etapa.
+
+## 25. Correção do mapa — 29/12/2026
+
+- [x] Corrigida a camada do mapa principal: antes apontava para `tile.openstreetmap.org` com subdomínios `a,b,c,d`, embora a atribuição declarasse CARTO. Isso podia gerar falha em parte dos tiles e quadrados vazios.
+- [x] Mapa principal e mapa de acompanhamento agora usam CARTO Voyager, com atribuição correta a OpenStreetMap/CARTO.
+- [x] Desativado `detectRetina` para evitar requisições de tiles em resolução ampliada desnecessárias em aparelhos móveis.
+- [x] Adicionado fallback automático para tiles padrão do OpenStreetMap após três erros de tile no provedor primário.
+- [ ] Ainda é necessário validar visualmente em Android, em rede móvel e Wi-Fi; bloqueios de DNS, rede ou limite do provedor externo podem continuar impedindo tiles.
+- [ ] Não foi integrado Google Maps/Mapbox: ambos podem exigir chave e cobrança. A alternativa escolhida evita introduzir custo obrigatório nesta etapa.
+- [ ] Mercado Pago: não foi conectada conta nem armazenado token. A conexão real exige credenciais OAuth/token privado e webhook configurados em segredo no backend; nunca inserir access token no HTML, GitHub ou conversa.
