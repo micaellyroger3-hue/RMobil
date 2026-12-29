@@ -733,8 +733,9 @@ function initMainMap(){
  if(!map){
   map=L.map(el,{zoomControl:false,preferCanvas:true,scrollWheelZoom:false,zoomAnimation:false,fadeAnimation:false}).setView([-21.7642,-43.3503],14);
   L.control.zoom({position:'bottomright'}).addTo(map);
-  const tiles=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,maxNativeZoom:19,detectRetina:true,updateWhenIdle:true,updateWhenZooming:false,keepBuffer:3,subdomains:'abcd',attribution:'© OpenStreetMap contributors © CARTO',crossOrigin:true});
-  tiles.on('tileerror',()=>{const status=$('#mapStatus');if(status)status.textContent='Falha ao carregar os mapas. Verifique a conexão e tente atualizar a tela.';});
+  const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,maxNativeZoom:19,updateWhenIdle:true,updateWhenZooming:false,keepBuffer:2,attribution:'© OpenStreetMap contributors'});
+  tiles.on('tileerror',()=>{const status=$('#mapStatus');if(status){status.textContent='Algumas partes do mapa não carregaram. Verifique a conexão e toque para tentar novamente.';status.style.display='block';}});
+  tiles.on('load',()=>{const status=$('#mapStatus');if(status){status.textContent='Mapa carregado. Ruas e regiões de Juiz de Fora disponíveis.';status.style.display='block';setTimeout(()=>{if(status.textContent.startsWith('Mapa carregado'))status.style.display='none'},3500);}});
   tiles.addTo(map);
  }
  setTimeout(()=>map.invalidateSize(true),120);
