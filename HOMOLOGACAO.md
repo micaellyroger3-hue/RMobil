@@ -459,3 +459,14 @@ A branch está tecnicamente integrável em relação à base e o check Vercel co
 - [x] Constraint e definição da RPC conferidas após a migração.
 - [ ] Testar com sessão autenticada real o cadastro e aprovação de bicicleta, patinete e patins. Não há sessão de teste de usuário disponível nesta execução.
 - [ ] Publicar/atualizar frontend e homologar o fluxo completo no Android.
+## 32. Acesso privado RMobil Gestão — 29/12/2026
+
+- [x] Removida a opção pública explícita “Sou proprietário” da tela de escolha de conta.
+- [x] Criada entrada discreta “Acesso da equipe” no perfil, sem expor a função de proprietário aos clientes.
+- [x] Login administrativo separado do cadastro público: a tela não permite criar novas contas administrativas.
+- [x] Após login, o frontend consulta a função `admin` em `user_roles`; sem essa função, encerra a sessão e nega o painel.
+- [x] RLS existente verificada: leitura das funções do próprio usuário; gestão de perfis/documentos e solicitações de acesso restrita à função `admin`.
+- [x] Sintaxe JavaScript inline validada após a alteração.
+- [ ] Conta `rmobil.oficial@gmail.com` existe no Auth, mas ainda está sem confirmação de e-mail; não foi concedida função administrativa.
+- [ ] Após confirmar o e-mail, atribuir `admin` ao UUID confirmado e testar login, bloqueio de cliente/motorista e acesso ao painel.
+- [ ] Publicar somente após reconciliar a divergência da PR #9 com `main` e concluir homologação.
