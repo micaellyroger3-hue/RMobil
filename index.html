@@ -592,16 +592,22 @@ async function searchAddresses(query,signal){
  // Photon: busca principal. Quando o usuário informa número, não descarta resultados
  // antes de consultar também o endereço detalhado do OpenStreetMap.
  try{
-  const photonQueries=[q,query+' Juiz de Fora MG',query];
+  // Primeiro busca o nome exato do estabelecimento sem forçar rua/bairro;
+  // depois amplia para Juiz de Fora para encontrar POIs locais com endereço.
+  const photonQueries=[query,q,query+' Juiz de Fora MG'];
   for(const photonQuery of [...new Set(photonQueries)]){
-   const url='https://photon.komoot.io/api/?limit=12&lang=pt&q='+encodeURIComponent(photonQuery);
+   const url='https://photon.komoot.io/api/?limit=20&lang=pt&q='+encodeURIComponent(photonQuery);
    const data=await fetchWithTimeout(url,signal,{'Accept':'application/json'});
    if(!data||!Array.isArray(data.features))throw new Error('Resposta Photon inválida');
    data.features.forEach(feature=>{
    const p=feature.properties||{},coords=feature.geometry&&feature.geometry.coordinates;
    if(!Array.isArray(coords)||coords.length<2||!Number.isFinite(Number(coords[0]))||!Number.isFinite(Number(coords[1])))return;
    const house=p.housenumber||p.house_number||'';
-   const base=[p.name,p.street,house,p.district||p.suburb,p.city||p.town||p.village,p.state].filter(Boolean).join(', ');
+   const placeName=String(p.name||'').trim();
+   const street=[p.street,house].filter(Boolean).join(', ');
+   const area=[p.district||p.suburb,p.city||p.town||p.village,p.state].filter(Boolean).join(', ');
+   // Mantém o nome comercial em destaque e acrescenta referência de rua/bairro quando disponível.
+   const base=[placeName,street,area].filter(Boolean).join(' · ');
    if(!base)return;
    const exact=!!requestedNumber&&String(house).toLocaleLowerCase('pt-BR')===requestedNumber.toLocaleLowerCase('pt-BR');
    results.push({label:base,lat:Number(coords[1]),lon:Number(coords[0]),exactNumber:exact,approximate:false});
