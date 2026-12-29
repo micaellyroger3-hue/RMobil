@@ -428,3 +428,15 @@ A branch está tecnicamente integrável em relação à base e o check Vercel co
 - [ ] Testar digitação progressiva “BAH”, “BAHAMAS” e “SUPERMERCADO BH” em bairros distintos de Juiz de Fora, verificando filiais próximas e nomes comerciais.
 - [ ] Confirmar que resultados comerciais vêm com nome e endereço corretos; distância é aproximação em linha reta, não tempo de viagem.
 - [ ] O catálogo continua limitado à cobertura de OpenStreetMap/Photon. Uma base comercial dedicada pode ampliar resultados, mas requer avaliar custo, licença e chave de API.
+
+## 29. Validação estática automatizada e priorização de busca — 29/12/2026
+
+- [x] Busca incremental mantém início com 2 caracteres e debounce de 180 ms.
+- [x] Ordenação prioriza correspondência do nome e proximidade da posição de referência, usando número exato como critério posterior.
+- [x] Adicionado `scripts/validate.mjs`: valida sintaxe dos scripts inline, estrutura mínima do manifest, regras básicas do Service Worker e ausência de tokens privados conhecidos no HTML.
+- [x] Adicionado workflow GitHub Actions `.github/workflows/validate.yml` para executar a validação em push, pull request e manualmente.
+- [ ] Aguardar conclusão do workflow na branch e corrigir eventuais falhas.
+- [ ] Validação estática não substitui testes de navegador, Android, Supabase/RLS, mapas, localização, despacho, pagamentos ou testes de ponta a ponta.
+- [ ] PR #9 continua divergente de `main` (58 commits à frente, 2 atrás), em rascunho e sem merge. Não publicar na produção antes de reconciliar os dois commits da base e repetir todos os checks.
+- [ ] O status verde do Vercel refere-se ao deployment associado ao commit da branch; não confirma a aprovação funcional do aplicativo.
+- [ ] Nenhuma migração ou alteração de dados foi aplicada ao Supabase de produção nesta etapa.
