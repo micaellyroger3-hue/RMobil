@@ -431,7 +431,7 @@ async function render(){
  await trackCurrentTrip();
 }
 let trackingMap=null,trackingDriverMarker=null,trackingDestMarker=null,trackingRouteLayer=null,trackingRouteGlow=null,trackingJobKey=null,trackingRouteAt=0;
-function initTrackingMap(){const el=$('#trackingMap');if(!el||!window.L)return;if(!trackingMap){trackingMap=L.map(el,{zoomControl:false,zoomAnimation:false,fadeAnimation:false}).setView([-21.7642,-43.3503],14);L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:19,maxNativeZoom:19,detectRetina:true,updateWhenIdle:true,updateWhenZooming:false,keepBuffer:3,subdomains:'abcd',attribution:'© OpenStreetMap contributors © CARTO'}).addTo(trackingMap);L.control.zoom({position:'bottomright'}).addTo(trackingMap)}setTimeout(()=>trackingMap.invalidateSize(),150)}
+function initTrackingMap(){const el=$('#trackingMap');if(!el||!window.L)return;if(!trackingMap){trackingMap=L.map(el,{zoomControl:false,zoomAnimation:false,fadeAnimation:false}).setView([-21.7642,-43.3503],14);addRMMMapTiles(trackingMap,$('#trackingMapHint'));L.control.zoom({position:'bottomright'}).addTo(trackingMap)}setTimeout(()=>trackingMap.invalidateSize(true),180)}
 function trackingTimeline(state){const steps=[['searching','Procurando profissional'],['accepted','Profissional encontrado'],['driver_arriving','A caminho'],['in_progress','Viagem em andamento']];let current=state==='requested'||state==='pending'||state==='offered'?0:steps.findIndex(x=>x[0]===state);if(state==='pickup')current=2;if(state==='in_transit')current=3;return steps.map((x,i)=>'<div class="rm-track-step '+(i<=current?'done ':'')+(i===current?'current':'')+'"><span class="rm-track-dot">'+(i<current?'✓':i+1)+'</span><span>'+x[1]+'</span>'+(i===current&&current<1?'<i class="rm-track-pulse"><b></b><b></b><b></b></i>':'')+'</div>').join('')}
 async function trackCurrentTrip(){
  const box=$('#trackingBox');if(!box)return;
@@ -826,16 +826,29 @@ async function startRMobilRealtime(session){
  rmChannels.push(offers,customer,admin);await refreshAdminAccess();
 }
 
+function addRMMMapTiles(target,statusEl){
+ const primary=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:20,maxNativeZoom:19,detectRetina:false,updateWhenIdle:true,updateWhenZooming:false,keepBuffer:4,attribution:'© OpenStreetMap contributors © CARTO'});
+ let fallback=null,failed=0;
+ primary.on('tileerror',()=>{
+  failed++;
+  if(failed>=3&&!fallback){
+   if(statusEl)statusEl.textContent='Mapa alternativo ativado. Se continuar incompleto, confira a conexão.';
+   fallback=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{subdomains:'abc',maxZoom:19,detectRetina:false,updateWhenIdle:true,updateWhenZooming:false,keepBuffer:3,attribution:'© OpenStreetMap contributors'});
+   fallback.addTo(target);
+  }
+ });
+ primary.on('tileload',()=>{if(statusEl&&failed===0)statusEl.textContent='Mapa carregado · dados cartográficos © OpenStreetMap / CARTO.'});
+ primary.addTo(target);
+ return {primary,get fallback(){return fallback}};
+}
 function initMainMap(){
  const el=$('#map');if(!el||!window.L)return;
  if(!map){
   map=L.map(el,{zoomControl:false,preferCanvas:true,scrollWheelZoom:false,zoomAnimation:false,fadeAnimation:false}).setView([-21.7642,-43.3503],14);
   L.control.zoom({position:'bottomright'}).addTo(map);
-  const tiles=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,maxNativeZoom:19,detectRetina:true,updateWhenIdle:true,updateWhenZooming:false,keepBuffer:3,subdomains:'abcd',attribution:'© OpenStreetMap contributors © CARTO',crossOrigin:true});
-  tiles.on('tileerror',()=>{const status=$('#mapStatus');if(status)status.textContent='Falha ao carregar os mapas. Verifique a conexão e tente atualizar a tela.';});
-  tiles.addTo(map);
+  addRMMMapTiles(map,$('#mapStatus'));
  }
- setTimeout(()=>map.invalidateSize(true),120);
+ setTimeout(()=>map.invalidateSize(true),180);
 }
 (function waitForLeaflet(attempt=0){
  if(window.L){initMainMap();return}
