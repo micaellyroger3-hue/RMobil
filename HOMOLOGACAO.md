@@ -406,3 +406,13 @@ A branch está tecnicamente integrável em relação à base e o check Vercel co
 - [ ] Homologar com locais reais de Juiz de Fora: pesquisar “Nosso Pão de Queijo”, “Geralfix” e outros estabelecimentos; confirmar que o resultado selecionado aponta para a entrada correta no mapa.
 - [ ] A cobertura depende dos dados do Photon/OpenStreetMap. Estabelecimentos não cadastrados ou com nome divergente podem não aparecer; nesse caso, usuário deve poder selecionar o ponto no mapa ou usar GPS/rua como referência.
 - [ ] Antes de confirmar a corrida, validar visualmente o marcador de origem e destino; não presumir que resultado por nome identifica automaticamente a porta correta.
+
+## 27. Seleção manual de origem/destino no mapa — 29/12/2026
+
+- [x] Quando Photon/Nominatim não encontra o nome do comércio, a mensagem agora explica que o local pode não estar cadastrado e oferece alternativas, sem exigir nome de rua.
+- [x] Incluídos controles “Marcar origem no mapa” e “Marcar destino no mapa”.
+- [x] Toque no mapa grava latitude/longitude no campo selecionado, atualiza os marcadores e calcula a rota quando os dois pontos estiverem definidos.
+- [x] Controles dimensionados para telas pequenas e mantidos interativos sobre a camada do mapa.
+- [ ] Testar em Android: pesquisar “Nosso Pão de Queijo” e “Geralfix”; se não houver resultado, marcar origem/destino no mapa e solicitar rota.
+- [ ] Confirmar em homologação que o pedido enviado ao backend persiste as coordenadas selecionadas manualmente, e que os pontos exibidos correspondem ao local real.
+- [ ] Busca de estabelecimento continua dependente da cobertura do Photon/OpenStreetMap; para cobertura comercial consistente será necessária fonte de Places dedicada (com credenciais e limites/custos avaliados).
