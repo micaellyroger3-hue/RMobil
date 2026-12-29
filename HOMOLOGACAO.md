@@ -451,3 +451,11 @@ A branch está tecnicamente integrável em relação à base e o check Vercel co
 - [ ] Aplicar a migração `20261229123000_courier_non_motorized_modes.sql` no Supabase após backup/ambiente de homologação. Ela amplia o CHECK de `driver_vehicle_profiles.vehicle_type` e atualiza `register_courier` para aceitar `scooter` e `skates`.
 - [ ] Testar cadastro real dos cinco tipos, aprovação administrativa, disponibilidade online, recebimento e aceite de entrega.
 - [ ] O recurso ainda não deve ser anunciado como ativo na produção até a migração ser aplicada e o fluxo ser homologado.
+## 31. Modalidades não motorizadas — aplicadas no Supabase de produção — 29/12/2026
+
+- [x] Migração `20261229143716_add_non_motorized_courier_modes` aplicada ao projeto RMobil.
+- [x] Constraint de `driver_vehicle_profiles.vehicle_type` agora aceita `car`, `motorcycle`, `bicycle`, `scooter`, `skates` e `walking`.
+- [x] RPC `register_courier(text,text)` mantém autenticação obrigatória, perfil pendente e autorização de função existente; agora aceita `scooter` e `skates` além de carro, moto, bicicleta e a pé.
+- [x] Constraint e definição da RPC conferidas após a migração.
+- [ ] Testar com sessão autenticada real o cadastro e aprovação de bicicleta, patinete e patins. Não há sessão de teste de usuário disponível nesta execução.
+- [ ] Publicar/atualizar frontend e homologar o fluxo completo no Android.
