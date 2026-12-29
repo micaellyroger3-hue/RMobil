@@ -543,7 +543,7 @@ function updatePassengerPosition(position,center=false){
  else userAccuracyCircle.setLatLng(point).setRadius(Math.max(20,position.coords.accuracy||30));
  if(center)map.setView(point,17,{animate:true});
 }
-$('#locate').onclick=()=>{if(!navigator.geolocation){toast('Localização não disponível.');return}$('#routeInfo').textContent='Obtendo sua localização GPS...';if($('#mapStatus'))$('#mapStatus').textContent='Solicitando permissão de localização do aparelho...';navigator.geolocation.getCurrentPosition(async p=>{const lat=p.coords.latitude,lng=p.coords.longitude;updatePassengerPosition(p,true);try{const r=await fetch('https://photon.komoot.io/reverse?lat='+lat+'&lon='+lng+'&lang=pt');const j=await r.json();const x=j.features?.[0];const label=x?[x.properties.name,x.properties.street,x.properties.housenumber,x.properties.district,x.properties.city,x.properties.state].filter(Boolean).join(', '):'Minha localização';$('#from').value=label;fromPlace={label,lat,lon:lng};}catch(e){$('#from').value=lat.toFixed(5)+', '+lng.toFixed(5);fromPlace={label:$('#from').value,lat,lon:lng}}if(fromPlace&&toPlace)drawRoute();if(passengerWatchId===null){passengerWatchId=navigator.geolocation.watchPosition(pos=>updatePassengerPosition(pos,false),()=>{}, {enableHighAccuracy:true,maximumAge:5000,timeout:15000})}$('#routeInfo').textContent='GPS ativo · precisão aproximada de '+Math.round(p.coords.accuracy||0)+' m. Escolha o destino para traçar a rota.';if($('#mapStatus'))$('#mapStatus').textContent='GPS ativo: sua posição real está no mapa e será atualizada enquanto a localização estiver permitida.';toast('GPS ativado. Sua posição será atualizada no mapa.')},err=>{const msg=err.code===1?'Permita a localização nas configurações do celular.':err.code===2?'O GPS não conseguiu determinar sua posição.':'A localização demorou demais. Tente novamente.';$('#routeInfo').textContent=msg;if($('#mapStatus'))$('#mapStatus').textContent=msg;toast(msg)},{enableHighAccuracy:true,timeout:20000,maximumAge:0})};
+$('#locate').onclick=()=>{if(!navigator.geolocation){toast('Localização não disponível.');return}$('#routeInfo').textContent='Obtendo sua localização GPS...';if($('#mapStatus'))$('#mapStatus').textContent='Solicitando permissão de localização do aparelho...';navigator.geolocation.getCurrentPosition(async p=>{const lat=p.coords.latitude,lng=p.coords.longitude;window.rmSearchCenter={lat,lon:lng};updatePassengerPosition(p,true);try{const r=await fetch('https://photon.komoot.io/reverse?lat='+lat+'&lon='+lng+'&lang=pt');const j=await r.json();const x=j.features?.[0];const label=x?[x.properties.name,x.properties.street,x.properties.housenumber,x.properties.district,x.properties.city,x.properties.state].filter(Boolean).join(', '):'Minha localização';$('#from').value=label;fromPlace={label,lat,lon:lng};}catch(e){$('#from').value=lat.toFixed(5)+', '+lng.toFixed(5);fromPlace={label:$('#from').value,lat,lon:lng}}if(fromPlace&&toPlace)drawRoute();if(passengerWatchId===null){passengerWatchId=navigator.geolocation.watchPosition(pos=>updatePassengerPosition(pos,false),()=>{}, {enableHighAccuracy:true,maximumAge:5000,timeout:15000})}$('#routeInfo').textContent='GPS ativo · precisão aproximada de '+Math.round(p.coords.accuracy||0)+' m. Escolha o destino para traçar a rota.';if($('#mapStatus'))$('#mapStatus').textContent='GPS ativo: sua posição real está no mapa e será atualizada enquanto a localização estiver permitida.';toast('GPS ativado. Sua posição será atualizada no mapa.')},err=>{const msg=err.code===1?'Permita a localização nas configurações do celular.':err.code===2?'O GPS não conseguiu determinar sua posição.':'A localização demorou demais. Tente novamente.';$('#routeInfo').textContent=msg;if($('#mapStatus'))$('#mapStatus').textContent=msg;toast(msg)},{enableHighAccuracy:true,timeout:20000,maximumAge:0})};
 $('#install').onclick=async()=>{if(installPrompt){installPrompt.prompt();installPrompt=null}else toast('No Chrome: menu ⋮ → Instalar aplicativo.')};
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}));
@@ -585,6 +585,8 @@ async function fetchWithTimeout(url,parentSignal,headers={}){
 }
 async function searchAddresses(query,signal){
  const q=query+', Juiz de Fora, Minas Gerais, Brasil';
+ const center=window.rmSearchCenter||{lat:-21.7642,lon:-43.3503};
+ const distanceKm=(lat,lon)=>{const r=6371,toRad=v=>v*Math.PI/180,dLat=toRad(lat-center.lat),dLon=toRad(lon-center.lon),a=Math.sin(dLat/2)**2+Math.cos(toRad(center.lat))*Math.cos(toRad(lat))*Math.sin(dLon/2)**2;return 2*r*Math.asin(Math.sqrt(a))};
  const numberMatch=query.match(/(?:^|\s)(\d+[A-Za-z]?)\s*$/);
  const requestedNumber=numberMatch?numberMatch[1]:null;
  const results=[];
@@ -596,7 +598,7 @@ async function searchAddresses(query,signal){
   // depois amplia para Juiz de Fora para encontrar POIs locais com endereço.
   const photonQueries=[query,q,query+' Juiz de Fora MG'];
   for(const photonQuery of [...new Set(photonQueries)]){
-   const url='https://photon.komoot.io/api/?limit=20&lang=pt&q='+encodeURIComponent(photonQuery);
+   const url='https://photon.komoot.io/api/?limit=30&lang=pt&lat='+center.lat+'&lon='+center.lon+'&q='+encodeURIComponent(photonQuery);
    const data=await fetchWithTimeout(url,signal,{'Accept':'application/json'});
    if(!data||!Array.isArray(data.features))throw new Error('Resposta Photon inválida');
    data.features.forEach(feature=>{
@@ -610,14 +612,14 @@ async function searchAddresses(query,signal){
    const base=[placeName,street,area].filter(Boolean).join(' · ');
    if(!base)return;
    const exact=!!requestedNumber&&String(house).toLocaleLowerCase('pt-BR')===requestedNumber.toLocaleLowerCase('pt-BR');
-   results.push({label:base,lat:Number(coords[1]),lon:Number(coords[0]),exactNumber:exact,approximate:false});
+   results.push({label:base,lat:Number(coords[1]),lon:Number(coords[0]),distanceKm:distanceKm(Number(coords[1]),Number(coords[0])),placeName,category:p.type||p.osm_value||'',exactNumber:exact,approximate:false});
    });
    if(results.length>=8)break;
   }
  }catch(error){if(signal.aborted)throw error;photonError=error}
  // Consulta Nominatim também quando há número: o Photon pode retornar só a rua.
  try{
-  const nominatimQueries=[q,query+' Juiz de Fora MG'];
+  const nominatimQueries=[q];
   for(const nomQuery of [...new Set(nominatimQueries)]){
    const url='https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=10&countrycodes=br&q='+encodeURIComponent(nomQuery);
    const data=await fetchWithTimeout(url,signal,{'Accept':'application/json','Accept-Language':'pt-BR'});
@@ -628,7 +630,7 @@ async function searchAddresses(query,signal){
    const lat=Number(item.lat),lon=Number(item.lon);
    if(!label||!Number.isFinite(lat)||!Number.isFinite(lon))return;
    const exact=!!requestedNumber&&String(house).toLocaleLowerCase('pt-BR')===requestedNumber.toLocaleLowerCase('pt-BR');
-   results.push({label,lat,lon,exactNumber:exact,approximate:false});
+   results.push({label,lat,lon,distanceKm:distanceKm(lat,lon),placeName:a.amenity||a.shop||a.building||'',category:a.amenity||a.shop||'',exactNumber:exact,approximate:false});
    });
    if(results.length>=8)break;
   }
@@ -641,7 +643,7 @@ async function searchAddresses(query,signal){
   const old=unique.get(key);
   if(!old||item.exactNumber)unique.set(key,item);
  });
- let items=[...unique.values()].sort((a,b)=>Number(b.exactNumber)-Number(a.exactNumber));
+ let items=[...unique.values()].sort((a,b)=>Number(b.exactNumber)-Number(a.exactNumber)||(a.distanceKm??999)-(b.distanceKm??999));
  if(requestedNumber){
   items=items.map(item=>{
    if(item.exactNumber)return item;
@@ -649,7 +651,7 @@ async function searchAddresses(query,signal){
    return {...item,label:streetLabel,approximate:true};
   });
  }
- if(items.length)return items.slice(0,8);
+ if(items.length)return items.slice(0,10);
  if(photonError&&nominatimError)throw new Error('Serviços de endereço indisponíveis');
  return [];
 }
@@ -663,8 +665,8 @@ async function suggest(inputId,boxId,setter){
   setter(null);
   window.lastRoute=null;updateTripPreview();
   const q=input.value.trim();
-  if(q.length<3){box.innerHTML='';return}
-  box.innerHTML='<div class="muted">Buscando endereços...</div>';
+  if(q.length<2){box.innerHTML='';return}
+  box.innerHTML='<div class="muted">Buscando locais próximos...</div>';
   timer=setTimeout(async()=>{
    const cacheKey=q.toLocaleLowerCase('pt-BR');
    try{
@@ -687,7 +689,7 @@ async function suggest(inputId,boxId,setter){
     if(currentRequest!==requestId)return;
     box.innerHTML='<div class="muted">Busca temporariamente indisponível. Confira a internet e tente novamente.</div>';
    }finally{if(currentRequest===requestId)controller=null}
-  },550);
+  },260);
  });
 }
 let pickupMapMarker=null,dropoffMapMarker=null;
