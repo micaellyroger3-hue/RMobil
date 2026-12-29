@@ -386,3 +386,13 @@ A branch está tecnicamente integrável em relação à base e o check Vercel co
 - [ ] Ainda é necessário validar visualmente em Android, em rede móvel e Wi-Fi; bloqueios de DNS, rede ou limite do provedor externo podem continuar impedindo tiles.
 - [ ] Não foi integrado Google Maps/Mapbox: ambos podem exigir chave e cobrança. A alternativa escolhida evita introduzir custo obrigatório nesta etapa.
 - [ ] Mercado Pago: não foi conectada conta nem armazenado token. A conexão real exige credenciais OAuth/token privado e webhook configurados em segredo no backend; nunca inserir access token no HTML, GitHub ou conversa.
+
+## 26. Busca por estabelecimentos e pontos de referência — 29/12/2026
+
+- [x] Busca de origem/destino ampliada para consultar nomes digitados de estabelecimentos e POIs sem depender exclusivamente de rua e número.
+- [x] Photon recebe variações da consulta: texto + cidade/UF, texto + Juiz de Fora/MG e texto original; busca até 12 resultados por consulta, com limite de tentativas para evitar chamadas excessivas.
+- [x] Nominatim recebe consulta textual e variante com Juiz de Fora/MG, além da busca anterior com cidade completa.
+- [x] Campos orientam o usuário a informar nome de comércio, empresa, ponto de referência ou endereço.
+- [ ] Validar no aparelho a busca por “Nosso Pão de Queijo”, “Geralfix” e outros estabelecimentos locais; a existência e qualidade do resultado dependem dos dados públicos do Photon/OpenStreetMap.
+- [ ] Se um comércio não estiver cadastrado nos provedores cartográficos, oferecer seleção manual do ponto no mapa e complemento de referência (ex.: “em frente à loja”), sem inventar coordenadas.
+- [ ] A busca ainda usa Juiz de Fora/MG como área padrão; localização atual do usuário e bairros/cidades alternativos precisam de teste e possível ajuste.
