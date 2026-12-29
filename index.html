@@ -585,6 +585,7 @@ async function fetchWithTimeout(url,parentSignal,headers={}){
 }
 async function searchAddresses(query,signal){
  const q=query+', Juiz de Fora, Minas Gerais, Brasil';
+ const normalizedQuery=query.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('pt-BR').trim();
  const center=window.rmSearchCenter||{lat:-21.7642,lon:-43.3503};
  const distanceKm=(lat,lon)=>{const r=6371,toRad=v=>v*Math.PI/180,dLat=toRad(lat-center.lat),dLon=toRad(lon-center.lon),a=Math.sin(dLat/2)**2+Math.cos(toRad(center.lat))*Math.cos(toRad(lat))*Math.sin(dLon/2)**2;return 2*r*Math.asin(Math.sqrt(a))};
  const numberMatch=query.match(/(?:^|\s)(\d+[A-Za-z]?)\s*$/);
@@ -596,9 +597,9 @@ async function searchAddresses(query,signal){
  try{
   // Primeiro busca o nome exato do estabelecimento sem forçar rua/bairro;
   // depois amplia para Juiz de Fora para encontrar POIs locais com endereço.
-  const photonQueries=[query,q,query+' Juiz de Fora MG'];
+  const photonQueries=[query,query+' Juiz de Fora MG'];
   for(const photonQuery of [...new Set(photonQueries)]){
-   const url='https://photon.komoot.io/api/?limit=30&lang=pt&lat='+center.lat+'&lon='+center.lon+'&q='+encodeURIComponent(photonQuery);
+   const url='https://photon.komoot.io/api/?limit=40&lang=pt&lat='+center.lat+'&lon='+center.lon+'&q='+encodeURIComponent(photonQuery);
    const data=await fetchWithTimeout(url,signal,{'Accept':'application/json'});
    if(!data||!Array.isArray(data.features))throw new Error('Resposta Photon inválida');
    data.features.forEach(feature=>{
@@ -612,9 +613,11 @@ async function searchAddresses(query,signal){
    const base=[placeName,street,area].filter(Boolean).join(' · ');
    if(!base)return;
    const exact=!!requestedNumber&&String(house).toLocaleLowerCase('pt-BR')===requestedNumber.toLocaleLowerCase('pt-BR');
-   results.push({label:base,lat:Number(coords[1]),lon:Number(coords[0]),distanceKm:distanceKm(Number(coords[1]),Number(coords[0])),placeName,category:p.type||p.osm_value||'',exactNumber:exact,approximate:false});
+   const normalizedName=placeName.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('pt-BR');
+   const relevance=normalizedName.startsWith(normalizedQuery)?0:(normalizedName.includes(normalizedQuery)?1:(base.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('pt-BR').includes(normalizedQuery)?2:3));
+   results.push({label:base,lat:Number(coords[1]),lon:Number(coords[0]),distanceKm:distanceKm(Number(coords[1]),Number(coords[0])),placeName,category:p.type||p.osm_value||'',exactNumber:exact,relevance,approximate:false});
    });
-   if(results.length>=8)break;
+   if(results.length>=24)break;
   }
  }catch(error){if(signal.aborted)throw error;photonError=error}
  // Consulta Nominatim também quando há número: o Photon pode retornar só a rua.
@@ -643,7 +646,7 @@ async function searchAddresses(query,signal){
   const old=unique.get(key);
   if(!old||item.exactNumber)unique.set(key,item);
  });
- let items=[...unique.values()].sort((a,b)=>Number(b.exactNumber)-Number(a.exactNumber)||(a.distanceKm??999)-(b.distanceKm??999));
+ let items=[...unique.values()].sort((a,b)=>Number(b.exactNumber)-Number(a.exactNumber)||(a.relevance??3)-(b.relevance??3)||(a.distanceKm??999)-(b.distanceKm??999));
  if(requestedNumber){
   items=items.map(item=>{
    if(item.exactNumber)return item;
@@ -666,7 +669,7 @@ async function suggest(inputId,boxId,setter){
   window.lastRoute=null;updateTripPreview();
   const q=input.value.trim();
   if(q.length<2){box.innerHTML='';return}
-  box.innerHTML='<div class="muted">Buscando locais próximos...</div>';
+  box.innerHTML='<div class="muted">Procurando opções perto de você…</div>';
   timer=setTimeout(async()=>{
    const center=window.rmSearchCenter||{lat:-21.7642,lon:-43.3503};const cacheKey=q.toLocaleLowerCase('pt-BR')+'@'+center.lat.toFixed(3)+','+center.lon.toFixed(3);
    try{
