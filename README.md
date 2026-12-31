@@ -45,3 +45,11 @@ Testar com contas separadas de passageiro e profissional em aparelhos distintos:
 - Permite salvar links próprios de afiliado neste aparelho; os links são validados por domínio HTTPS da plataforma.
 - Categorias de busca e contador local de cliques. O contador não representa vendas ou comissões.
 - **Importante:** para gerar comissão, é necessário ter conta aprovada e usar links de afiliado emitidos pela própria plataforma. Relatórios de venda/comissão permanecem nos painéis oficiais; ainda não existe API de conciliação de comissões integrada ao RMobil.
+
+## Pagamentos Pix de corridas — preparação (31/12/2026)
+- Foi adicionada a migration `20261231_000005_ride_pix_payment_intents.sql` com a tabela `ride_payment_intents`, relacionando uma cobrança Pix a uma corrida, ao passageiro e à referência externa do provedor.
+- A tabela prevê QR Code/copia-e-cola, validade, estado do pagamento e identificador do pagamento no provedor.
+- RLS permite leitura pelo passageiro dono da cobrança e por administradores; clientes não podem criar, alterar ou confirmar pagamentos diretamente no navegador.
+- **Ainda não está ativo em produção:** a migration precisa ser aplicada após backup e revisão; a Edge Function de criação de cobrança e webhook ainda precisa ser implementada/configurada; credenciais oficiais do Mercado Pago e URL de webhook ainda não foram fornecidas; não há cobrança real nem confirmação automática nesta etapa.
+- Não armazenar Access Token, Client Secret ou credenciais do Mercado Pago no frontend, GitHub ou tabelas acessíveis ao cliente. Usar Supabase Edge Function e secrets.
+- Antes de ativar cobrança real, homologar conta/atividade comercial da RMobil com o Mercado Pago e validar o modelo de recebimento e repasse dos motoristas. Até lá, manter pagamentos reais desativados.
