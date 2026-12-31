@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101112"><meta name="description" content="Painel privado de gestão da RMobil.">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>RMobil Proprietário</title>
+<style>
+:root{color-scheme:dark;--bg:#101112;--panel:#1b1d20;--panel2:#24272b;--line:#35383d;--ink:#f7f7f5;--muted:#a5a8ad;--orange:#ff641c;--green:#62c99a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}.wrap{max-width:980px;margin:auto;padding:20px 16px 50px}.head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0 22px}.brand{font-size:27px;font-weight:950;letter-spacing:-1px}.brand span{color:var(--orange)}.private{font-size:10px;font-weight:800;letter-spacing:.7px;color:#ffb18b;border:1px solid #75401f;background:#332117;padding:7px 10px;border-radius:30px}.card{background:var(--panel);border:1px solid var(--line);border-radius:19px;padding:18px;margin:12px 0;box-shadow:0 10px 28px #0003}h1{font-size:26px;margin:5px 0 7px;letter-spacing:-.7px}h2{font-size:17px;margin:0 0 14px}.muted{color:var(--muted);font-size:12px;line-height:1.5}.eyebrow{font-size:10px;color:#ff986b;font-weight:900;letter-spacing:1.3px}label{display:block;color:var(--muted);font-size:11px;font-weight:750;margin:13px 0 6px}input{width:100%;padding:14px;border:1px solid var(--line);border-radius:12px;background:#111315;color:var(--ink);font:inherit}button{font:inherit;cursor:pointer}.primary,.secondary{border:0;border-radius:12px;padding:13px 15px;font-weight:850}.primary{background:linear-gradient(110deg,#ff6a1f,#f04b08);color:white}.secondary{background:#292c30;border:1px solid #484c52;color:var(--ink)}button:disabled{opacity:.55;cursor:wait}.full{width:100%;margin-top:12px}.row{display:flex;gap:9px;flex-wrap:wrap}.row>*{flex:1}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.metric{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:13px;min-width:0}.metric b{display:block;font-size:20px;color:#ff986b;overflow-wrap:anywhere}.metric span{font-size:10px;color:var(--muted)}.trip{background:#22252a;border:1px solid #3b3e43;border-radius:14px;padding:13px;margin-top:9px}.trip b{font-size:13px}.trip .muted{margin:6px 0}.actions{display:flex;gap:8px;margin-top:10px}.actions button{flex:1;font-size:11px;padding:10px}.empty{padding:14px;text-align:center;color:var(--muted);font-size:12px}.status{font-size:12px;color:#ffb18b;min-height:18px;margin-top:12px}.top-actions{display:flex;gap:8px;align-items:center}.hidden{display:none!important}a{color:#ffad82}@media(max-width:650px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:13px 12px 40px}.card{padding:15px}.head{padding-bottom:12px}h1{font-size:23px}}
+</style>
+</head>
+<body><div class="wrap">
+<header class="head"><div><div class="brand">RM<span>obil</span></div><div class="muted">Central de gestão da operação</div></div><div class="private">🔒 APP DO PROPRIETÁRIO</div></header>
+<section id="login" class="card"><div class="eyebrow">AMBIENTE PRIVADO • ACESSO INDIVIDUAL</div><h1>Entrar no painel do proprietário</h1><p class="muted">Este aplicativo é separado do aplicativo público de clientes e motoristas. Somente contas com função administrativa podem abrir o painel.</p>
+<label for="email">E-mail administrativo</label><input id="email" type="email" autocomplete="username" value="rmobil.oficial@gmail.com">
+<label for="password">Senha</label><input id="password" type="password" autocomplete="current-password" placeholder="Sua senha">
+<div class="row"><button class="primary" id="loginBtn">Entrar no painel</button><button class="secondary" id="resendBtn">Reenviar confirmação</button></div>
+<button class="secondary full" id="resetBtn">Esqueci minha senha</button><p id="loginStatus" class="status" role="status"></p></section>
+<section id="dashboard" class="hidden">
+<div class="card"><div class="row" style="align-items:center"><div style="flex:2"><div class="eyebrow">VISÃO GERAL</div><h1>Operação RMobil</h1><p id="welcome" class="muted">Painel administrativo privado.</p></div><div class="top-actions"><button class="secondary" id="refreshBtn">Atualizar</button><button class="secondary" id="logoutBtn">Sair</button></div></div>
+<div class="metrics"><div class="metric"><b id="pendingDrivers">—</b><span>Motoristas pendentes</span></div><div class="metric"><b id="onlineDrivers">—</b><span>Profissionais online</span></div><div class="metric"><b id="gross">—</b><span>Corridas concluídas</span></div><div class="metric"><b id="commission">—</b><span>Comissão registrada</span></div></div><p class="muted">Valores gerenciais calculados sobre corridas concluídas; não representam saldo bancário nem recebimento bancário confirmado.</p><p id="dashboardStatus" class="status"></p></div>
+<div class="card"><h2>Cadastros de motoristas</h2><p class="muted">Confira os dados do veículo. A aprovação exige CNH e CRLV previamente aprovados.</p><div id="drivers" class="empty">Carregando...</div></div>
+<div class="card"><h2>Documentos para conferir</h2><p class="muted">Documentos privados são abertos por link temporário.</p><div id="documents" class="empty">Carregando...</div></div>
+<div class="card"><h2>Corridas em andamento</h2><div id="trips" class="empty">Carregando...</div></div>
+</section>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SB_URL='https://dasbbmhjgudoxkxjnvlw.supabase.co';
+const SB_KEY='sb_publishable_ME72Mc5hOAuImRpvUYDa3w_ofBl7vE7';
+const sb=window.supabase.createClient(SB_URL,SB_KEY);
+const $=id=>document.getElementById(id);
+const money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function say(id,msg){$(id).textContent=msg}
+async function verifyAdmin(){
+ const {data:{user},error}=await sb.auth.getUser();
+ if(error||!user)return false;
+ const {data:roles,error:roleError}=await sb.from('user_roles').select('role').eq('user_id',user.id);
+ if(roleError)return false;
+ return (roles||[]).some(x=>x.role==='admin');
+}
+async function openDashboard(){
+ const {data:{user}}=await sb.auth.getUser();
+ if(!user){$('login').classList.remove('hidden');$('dashboard').classList.add('hidden');return}
+ if(!await verifyAdmin()){await sb.auth.signOut();say('loginStatus','Esta conta não tem permissão de proprietário.');return}
+ $('login').classList.add('hidden');$('dashboard').classList.remove('hidden');
+ $('welcome').textContent='Sessão administrativa: '+(user.email||'proprietário');
+ await loadDashboard();
+}
+async function loadDashboard(){
+ say('dashboardStatus','Atualizando dados...');
+ const [p,o,t,completed,docs]=await Promise.all([
+  sb.from('driver_vehicle_profiles').select('id,user_id,vehicle_type,make,model,plate_number,created_at').eq('verification_state','pending').order('created_at'),
+  sb.from('driver_live_locations').select('user_id,updated_at'),
+  sb.from('ride_trips').select('id,ride_type,state,pickup,dropoff,estimated_fare,requested_at').in('state',['requested','searching','accepted','driver_arriving','in_progress']).order('requested_at',{ascending:false}).limit(30),
+  sb.from('ride_trips').select('estimated_fare,platform_earning,payment_state').eq('state','completed'),
+  sb.from('courier_documents').select('id,courier_id,document_type,storage_path,status,created_at').eq('status','pending').order('created_at')
+ ]);
+ const err=p.error||o.error||t.error||completed.error||docs.error;
+ if(err){say('dashboardStatus','Falha ao consultar dados: '+err.message);return}
+ $('pendingDrivers').textContent=(p.data||[]).length;
+ $('onlineDrivers').textContent=(o.data||[]).filter(x=>Date.now()-new Date(x.updated_at).getTime()<90000).length;
+ $('gross').textContent=money((completed.data||[]).reduce((a,x)=>a+Number(x.estimated_fare||0),0));
+ $('commission').textContent=money((completed.data||[]).reduce((a,x)=>a+Number(x.platform_earning||0),0));
+ const ids=[...(p.data||[]).map(x=>x.user_id),...(docs.data||[]).map(x=>x.courier_id)];
+ const unique=[...new Set(ids)];
+ const {data:profiles, error:profileErr}=unique.length?await sb.from('profiles').select('id,full_name,phone').in('id',unique):{data:[],error:null};
+ if(profileErr){say('dashboardStatus','Dados principais carregados; falha ao consultar perfis: '+profileErr.message);return}
+ const byId=Object.fromEntries((profiles||[]).map(x=>[x.id,x]));
+ $('drivers').innerHTML=(p.data||[]).map(d=>'<article class="trip"><b>'+esc(byId[d.user_id]?.full_name||'Motorista')+' · '+esc(d.make||'Veículo')+' '+esc(d.model||'')+'</b><p class="muted">'+esc(d.vehicle_type)+' · '+esc(d.plate_number||'Sem placa')+' · '+esc(byId[d.user_id]?.phone||'Telefone não informado')+'</p><div class="actions"><button class="primary" onclick="reviewDriver(\''+d.id+'\',\'approved\')">Aprovar cadastro</button><button class="secondary" onclick="reviewDriver(\''+d.id+'\',\'rejected\')">Reprovar</button></div></article>').join('')||'<div class="empty">Nenhum motorista pendente.</div>';
+ const docHtml=await Promise.all((docs.data||[]).map(async d=>{const {data}=await sb.storage.from('driver-documents').createSignedUrl(d.storage_path,300);return '<article class="trip"><b>'+esc(byId[d.courier_id]?.full_name||'Motorista')+' · '+esc(String(d.document_type).toUpperCase())+'</b><p class="muted">'+new Date(d.created_at).toLocaleString('pt-BR')+'</p>'+(data?.signedUrl?'<a target="_blank" rel="noopener" href="'+esc(data.signedUrl)+'">Abrir documento privado</a>':'<span class="muted">Pré-visualização indisponível</span>')+'<div class="actions"><button class="primary" onclick="reviewDocument(\''+d.id+'\',\'approved\')">Documento válido</button><button class="secondary" onclick="reviewDocument(\''+d.id+'\',\'rejected\')">Recusar documento</button></div></article>'}));
+ $('documents').innerHTML=docHtml.join('')||'<div class="empty">Nenhum documento aguardando análise.</div>';
+ $('trips').innerHTML=(t.data||[]).map(x=>'<article class="trip"><b>'+esc(x.ride_type)+' · '+esc(x.state)+'</b><p class="muted">'+esc(x.pickup?.label||'Origem')+' → '+esc(x.dropoff?.label||'Destino')+'</p></article>').join('')||'<div class="empty">Nenhuma corrida ativa.</div>';
+ say('dashboardStatus','Dados atualizados.');
+}
+window.reviewDocument=async(id,status)=>{
+ if(!['approved','rejected'].includes(status))return;
+ const {error}=await sb.from('courier_documents').update({status,reviewed_at:new Date().toISOString()}).eq('id',id).eq('status','pending');
+ if(error){say('dashboardStatus','Falha ao revisar documento: '+error.message);return}
+ await loadDashboard();
+};
+window.reviewDriver=async(id,status)=>{
+ if(!['approved','rejected'].includes(status))return;
+ const {data:vehicle,error:readErr}=await sb.from('driver_vehicle_profiles').select('user_id').eq('id',id).maybeSingle();
+ if(readErr||!vehicle){say('dashboardStatus','Cadastro não encontrado.');return}
+ if(status==='approved'){
+  const {data:documents,error:docErr}=await sb.from('courier_documents').select('document_type,status').eq('courier_id',vehicle.user_id);
+  if(docErr){say('dashboardStatus','Não foi possível conferir documentos: '+docErr.message);return}
+  const valid=['cnh','crlv'].every(type=>(documents||[]).some(d=>d.document_type===type&&d.status==='approved'));
+  if(!valid){say('dashboardStatus','Aprove primeiro a CNH e o CRLV deste motorista.');return}
+ }
+ const {error}=await sb.from('driver_vehicle_profiles').update({verification_state:status,active:status==='approved',updated_at:new Date().toISOString()}).eq('id',id).eq('verification_state','pending');
+ if(error){say('dashboardStatus','Não foi possível atualizar cadastro: '+error.message);return}
+ const {error:courierError}=await sb.from('courier_profiles').update({status}).eq('user_id',vehicle.user_id);
+ if(courierError){say('dashboardStatus','Cadastro de veículo atualizado, mas perfil profissional: '+courierError.message);return}
+ await loadDashboard();
+};
+$('loginBtn').onclick=async()=>{
+ const email=$('email').value.trim().toLowerCase(),password=$('password').value;
+ if(!email||!password){say('loginStatus','Informe e-mail e senha.');return}
+ $('loginBtn').disabled=true;say('loginStatus','Validando acesso...');
+ const {error}=await sb.auth.signInWithPassword({email,password});
+ $('loginBtn').disabled=false;
+ if(error){say('loginStatus','Não foi possível entrar: '+error.message);return}
+ await openDashboard();
+};
+$('resendBtn').onclick=async()=>{
+ const email=$('email').value.trim().toLowerCase();if(!email){say('loginStatus','Informe o e-mail administrativo.');return}
+ const {error}=await sb.auth.resend({type:'signup',email});
+ say('loginStatus',error?'Falha ao reenviar: '+error.message:'Se houver confirmação pendente, enviamos um novo e-mail. Confira também o spam.');
+};
+$('resetBtn').onclick=async()=>{
+ const email=$('email').value.trim().toLowerCase();if(!email){say('loginStatus','Informe o e-mail administrativo.');return}
+ const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.href});
+ say('loginStatus',error?'Falha ao solicitar recuperação: '+error.message:'Se a conta existir, enviaremos instruções de recuperação.');
+};
+$('refreshBtn').onclick=loadDashboard;
+$('logoutBtn').onclick=async()=>{await sb.auth.signOut();$('dashboard').classList.add('hidden');$('login').classList.remove('hidden');say('loginStatus','Sessão encerrada.')};
+sb.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_IN'&&session)setTimeout(openDashboard,0)});
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{}));
+openDashboard();
+</script></body></html>
