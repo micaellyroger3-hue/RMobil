@@ -1,0 +1,10 @@
+{
+  "name": "RMobil Proprietário",
+  "short_name": "RMobil Dono",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101112",
+  "theme_color": "#101112",
+  "description": "Aplicativo privado de gestão da RMobil"
+}
