@@ -29,6 +29,7 @@
 <script>
 const SB_URL='https://dasbbmhjgudoxkxjnvlw.supabase.co';
 const SB_KEY='sb_publishable_ME72Mc5hOAuImRpvUYDa3w_ofBl7vE7';
+const OWNER_REDIRECT='https://rmobil.vercel.app/proprietario/';
 const sb=window.supabase.createClient(SB_URL,SB_KEY);
 const $=id=>document.getElementById(id);
 const money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -108,12 +109,12 @@ $('loginBtn').onclick=async()=>{
 };
 $('resendBtn').onclick=async()=>{
  const email=$('email').value.trim().toLowerCase();if(!email){say('loginStatus','Informe o e-mail administrativo.');return}
- const {error}=await sb.auth.resend({type:'signup',email});
+ const {error}=await sb.auth.resend({type:'signup',email,options:{emailRedirectTo:OWNER_REDIRECT}});
  say('loginStatus',error?'Falha ao reenviar: '+error.message:'Se houver confirmação pendente, enviamos um novo e-mail. Confira também o spam.');
 };
 $('resetBtn').onclick=async()=>{
  const email=$('email').value.trim().toLowerCase();if(!email){say('loginStatus','Informe o e-mail administrativo.');return}
- const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.href});
+ const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:OWNER_REDIRECT});
  say('loginStatus',error?'Falha ao solicitar recuperação: '+error.message:'Se a conta existir, enviaremos instruções de recuperação.');
 };
 $('refreshBtn').onclick=loadDashboard;
